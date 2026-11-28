@@ -55,6 +55,11 @@ mock.module("../../features/session/session", () => ({
       document.querySelector('input[type="password"]'),
     ),
   getCachedLoginState: async () => true,
+  refreshLoginState: async () => true,
+  watchLoginState: () => () => {},
+  fetchUtPage: async () => {
+    throw new Error("fetchUtPage is not stubbed in this test");
+  },
   openLoginTab: async () => {},
   registerSessionCookieWatcher: () => {},
 }));
