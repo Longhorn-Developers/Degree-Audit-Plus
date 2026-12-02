@@ -1,5 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import {
+  comparePlannerTo,
   findPlannerRowsForCourse,
   isDeletableCourse,
   type Course,
@@ -56,6 +57,36 @@ describe("findPlannerRowsForCourse", () => {
         "Fall 2026",
       ),
     ).toEqual([]);
+  });
+});
+
+describe("comparePlannerTo", () => {
+  const planned = (code: string, future?: boolean) => ({
+    code: code as CourseCode,
+    semester: "Spring 2027" as const,
+    status: "Planned" as const,
+    ...(future ? { future } : {}),
+  });
+
+  test("finds rows for courses the audit doesn't have and planned courses with no row", () => {
+    const rows = [row("CS 303E", "20272"), row("CS 356", "20272", "998")];
+    const result = comparePlannerTo(rows, [
+      planned("CS 303E"),
+      planned("MBS 337"),
+    ]);
+
+    expect(result.extra).toEqual([rows[1]]);
+    expect(result.missing).toEqual([planned("MBS 337")]);
+  });
+
+  test("keeps rows for courses the audit has as registered, and doesn't plan those", () => {
+    const rows = [row("CS 439", "20272")];
+    expect(
+      comparePlannerTo(rows, [
+        planned("CS 439", true),
+        planned("M 340L", true),
+      ]),
+    ).toEqual({ extra: [], missing: [] });
   });
 });
 

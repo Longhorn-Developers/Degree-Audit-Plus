@@ -2,19 +2,32 @@
 // our row in the history table, and scrapes the result. It lives in the tab
 // because the tab has the UT cookies, passes CSRF, and has a DOMParser.
 import type {
+  AcceptedCourse,
   AuditDegree,
   AuditHistoryEntry,
   CustomAuditRunRequest,
+  PendingPreview,
 } from "@/domain/audit";
 import {
+  ccyysToSemester,
+  type AuditCourseRef,
+  comparePlannerTo,
+  courseCodeToPlannerCourseId,
+  getCurrentSemester,
+  isRowFor,
+  parseCourseCode,
   PlannerError,
+  semesterToCcyys,
+  splitPlannerCourseId,
   type PlannedCourseRow,
+  type PlannerAddLink,
   type PlannerErrorCode,
   type PlannerRowKey,
   type PlannerSyncTarget,
 } from "@/domain/course";
 import {
   deleteAuditData,
+  getAcceptedCourses,
   getLeftoverPreviewAudits,
   getPendingPreview,
   saveAuditData,
@@ -76,7 +89,14 @@ export function cancelRun(runId: string): void {
 // RUN_TIMEOUT, SCRAPE_FAILED, DELETE_FAILED, CANCELLED or a planner code.
 export async function runAudit(
   runId: string,
-  { custom, degree, preview, remove = [], replaces }: AuditRunRequest = {},
+  {
+    custom,
+    degree,
+    preview,
+    auditCourses,
+    remove = [],
+    replaces,
+  }: AuditRunRequest = {},
   timing = DEFAULT_TIMING,
 ): Promise<AuditRunOutcome> {
   const { steps, mark } = stopwatch();
@@ -84,7 +104,7 @@ export async function runAudit(
     await dropPendingPreview();
     mark("drop last preview");
     for (const key of remove) await deleteRowIfThere(key);
-    if (preview) await planPreview(preview);
+    if (preview) await planPreview(preview, auditCourses);
     mark("planner");
 
     // Both are read-only, so overlap them.
@@ -181,20 +201,129 @@ async function deleteReplacedAudit(
   }
 }
 
-async function planPreview(course: PlannerSyncTarget): Promise<void> {
+// Plans `course` on top of the open audit's planned courses, so the preview
+// is that audit plus this course. Planner rows the audit doesn't have come
+// off, and its planned courses missing from the planner go on. The pending
+// preview is saved after every change, so a failed run is undone too.
+async function planPreview(
+  course: PlannerSyncTarget,
+  auditCourses: AuditCourseRef[] = [],
+): Promise<void> {
+  const link = await resolveAddLink(course);
+  const pending: Required<PendingPreview> = {
+    course,
+    row: null,
+    auditId: null,
+    removed: [],
+    added: [],
+  };
+  await savePendingPreview(pending);
+
+  const accepted = await getAcceptedCourses();
+  const { extra, missing } = comparePlannerTo(
+    await fetchPlannedCourses(),
+    auditCourses,
+  );
+  for (const row of extra) {
+    if (isRowFor(row.key, course) || row.passFail || row.expired) continue;
+    const target = withKnownTopic(
+      {
+        ...splitPlannerCourseId(row.key.courseId),
+        ccyys: row.key.ccyys,
+        ...(row.courseType ? { courseType: row.courseType } : {}),
+      },
+      accepted,
+    );
+    // only take off what can be put back
+    if (!(await findAddLink(target))) continue;
+    await deleteRowIfThere(row.key);
+    pending.removed.push(target);
+    await savePendingPreview(pending);
+  }
+  const currentTerm = semesterToCcyys(getCurrentSemester());
+  for (const { code, semester } of missing) {
+    const ccyys = semesterToCcyys(semester);
+    // a past term can't be planned again
+    if (!ccyysToSemester(ccyys) || ccyys < currentTerm) continue;
+    const target = withKnownTopic(
+      { ...parseCourseCode(code), ccyys },
+      accepted,
+    );
+    const missingLink = await findAddLink(target);
+    if (!missingLink) continue;
+    const row = await addCourse(missingLink);
+    pending.added.push(row.key);
+    await savePendingPreview(pending);
+  }
+
+  try {
+    pending.row = (await addCourse(link)).key;
+  } catch (error) {
+    if (!hasPlannerCode(error, "DUPLICATE_ROW")) throw error;
+  }
+  await savePendingPreview(pending);
+}
+
+// The add link for a course, its topic picked by topicId.
+async function resolveAddLink(
+  course: PlannerSyncTarget,
+): Promise<PlannerAddLink> {
   const resolution = await resolveCourse(course);
   const link =
     resolution.kind === "resolved"
       ? resolution.link
       : resolution.options.find(({ topicId }) => topicId === course.topicId);
   if (!link) throw new PlannerError("TOPIC_REQUIRED");
+  return link;
+}
 
+// null when UT can't add the course: it isn't listed for its term, or it's a
+// topic course whose topic isn't known
+async function findAddLink(
+  course: PlannerSyncTarget,
+): Promise<PlannerAddLink | null> {
   try {
-    const row = await addCourse(link);
-    await savePendingPreview({ course, row: row.key, auditId: null });
+    return await resolveAddLink(course);
+  } catch (error) {
+    if (
+      hasPlannerCode(error, "COURSE_NOT_FOUND") ||
+      hasPlannerCode(error, "TOPIC_REQUIRED")
+    ) {
+      return null;
+    }
+    throw error;
+  }
+}
+
+// Planner rows don't record a topic, so a topic course's comes from when it
+// was added to the plan here.
+function withKnownTopic(
+  course: PlannerSyncTarget,
+  accepted: AcceptedCourse[],
+): PlannerSyncTarget {
+  const courseId = courseCodeToPlannerCourseId(
+    course.department,
+    course.number,
+  );
+  const key = { courseId, ccyys: course.ccyys, seq: "" };
+  const topicId = accepted.find((known) => isRowFor(key, known.course))?.course
+    .topicId;
+  return topicId ? { ...course, topicId } : course;
+}
+
+// Puts back a row a preview took off. One UT no longer lists can't come back.
+async function putBack(course: PlannerSyncTarget): Promise<void> {
+  const link = await findAddLink(course);
+  if (!link) {
+    console.error(
+      `Can't put ${course.department} ${course.number} back on the planner`,
+    );
+    return;
+  }
+  try {
+    await addCourse(link);
   } catch (error) {
     if (!hasPlannerCode(error, "DUPLICATE_ROW")) throw error;
-    await savePendingPreview({ course, row: null, auditId: null });
   }
 }
 
@@ -203,12 +332,14 @@ async function savePreviewAuditId(auditId: string): Promise<void> {
   if (pending) await savePendingPreview({ ...pending, auditId });
 }
 
-// Undoes the last preview that wasn't added to the plan: its planner course
+// Undoes the last preview that wasn't added to the plan: its planner changes
 // and its audit. An audit UT hasn't finished can't be deleted yet, so it's
 // kept as a leftover and tried again next time.
 async function dropPendingPreview(): Promise<void> {
   const pending = await getPendingPreview();
   if (pending?.row) await deleteRowIfThere(pending.row);
+  for (const key of pending?.added ?? []) await deleteRowIfThere(key);
+  for (const course of pending?.removed ?? []) await putBack(course);
 
   const auditIds = [...(await getLeftoverPreviewAudits())];
   if (pending?.auditId) auditIds.push(pending.auditId);

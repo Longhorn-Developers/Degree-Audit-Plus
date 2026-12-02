@@ -6,6 +6,7 @@ import type {
 } from "@/domain/audit";
 import type { AuditDiff } from "@/domain/audit";
 import type {
+  AuditCourseRef,
   CourseCode,
   PlannedCourseRow,
   PlannerAddLink,
@@ -88,6 +89,9 @@ export interface AuditRunRequest {
   custom?: CustomAuditRunRequest;
   degree?: AuditDegree;
   preview?: PlannerSyncTarget;
+  // with `preview`: the open audit's courses. The planner is made to match its
+  // planned ones for the run, so the preview is that audit plus the course.
+  auditCourses?: AuditCourseRef[];
   remove?: PlannerRowKey[];
   // an earlier audit to delete on UT once this one is in
   replaces?: string;

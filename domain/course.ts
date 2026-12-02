@@ -56,7 +56,9 @@ export interface Course {
   future?: boolean;
 }
 
-export function isDeletableCourse(course: Course | undefined): boolean {
+export function isDeletableCourse(
+  course: Pick<Course, "status" | "future"> | undefined,
+): boolean {
   return course?.status === "Planned" && !course.future;
 }
 
@@ -209,6 +211,27 @@ export function findPlannerRowsForCourse(
   const sameSemester = sameCode.filter((row) => row.key.ccyys === ccyys);
   if (sameSemester.length > 0) return sameSemester;
   return sameCode.length === 1 ? sameCode : [];
+}
+
+export type AuditCourseRef = Pick<
+  Course,
+  "code" | "semester" | "status" | "future"
+>;
+
+// What keeps the planner from matching an audit: rows for courses the audit
+// doesn't have at all, and its planned courses with no row.
+export function comparePlannerTo(
+  rows: PlannedCourseRow[],
+  courses: AuditCourseRef[],
+): { extra: PlannedCourseRow[]; missing: AuditCourseRef[] } {
+  const matched = new Set<PlannedCourseRow>();
+  const missing: AuditCourseRef[] = [];
+  for (const course of courses) {
+    const found = findPlannerRowsForCourse(rows, course.code, course.semester);
+    if (found.length === 0 && isDeletableCourse(course)) missing.push(course);
+    for (const row of found) matched.add(row);
+  }
+  return { extra: rows.filter((row) => !matched.has(row)), missing };
 }
 
 function normalizeCourseCode(code: string): string {
