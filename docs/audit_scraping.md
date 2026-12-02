@@ -98,9 +98,10 @@ side panel (course-preview-list.tsx)     background                     UT tab
 ────────────────────────────────────     ──────────                     ──────
 click ──PREVIEW_COURSE {course, auditId}──▶ previewCourse()
                                            ├ open audit's card.degree + getAuditData(auditId)
-                                           ├ queueRun({ preview, degree }) ──▶ runAudit(runId, { preview, degree })
-                                           │                              ├ planPreview(course)   add it next to the planned
-                                           │                              │   courses, pendingPreview = { course, row }
+                                           ├ queueRun({ preview, degree, auditCourses }) ──▶ runAudit(runId, { preview, degree, auditCourses })
+                                           │                              ├ planPreview(course, auditCourses)   planner = the open
+                                           │                              │   audit's planned courses + course, pendingPreview =
+                                           │                              │   { course, row, removed, added }
                                            │                              ├ same run, degree_plan + catalog swapped in
                                            │                              └ pendingPreview.auditId, auditData_<auditId>
                                            │                                  saveAuditHistory leaves it out
@@ -119,15 +120,27 @@ click ──PREVIEW_COURSE {course, auditId}──▶ previewCourse()
 
 `diff` is an `AuditDiff`: UT's percentage before (the open card) and after (the
 preview run's history row), and one `RuleChange`
-per rule whose applied hours moved. A preview reruns the degree of the audit
-the dashboard has open and is compared with that audit. Each history card has
-the `degree` (degree plan + catalog year) read off its Rerun link; a card
-without one (Slotting, SSI, 12th Class Day, or a minor/certificate, which is
-untested) fails with `NOT_PREVIEWABLE`. `missingPlanned` lists planned courses that audit was run
-without, and `removedPlanned` the ones it still has but the planner no longer
-does. Either way the panel says to run a new audit, since those hours move the
-diff too. The main audit and the history list are
-never written. Clicking another course cancels the run in flight.
+per rule whose applied hours went up from the open audit. Rules that went down
+come from UT moving courses around, so they aren't shown. A preview reruns the
+degree of the audit the dashboard has open and is compared with that audit.
+Each history card has the `degree` (degree plan + catalog year) read off its
+Rerun link; a card without one (Slotting, SSI, 12th Class Day, or a
+minor/certificate, which is untested) fails with `NOT_PREVIEWABLE`.
+
+UT runs an audit on whatever is on the planner, which can differ from the open
+audit: a course added to the plan from another audit, or one taken off the
+planner since. So `planPreview` first makes the planner match the open audit's
+planned courses (`comparePlannerTo`): rows for courses the audit doesn't have
+at all come off (`removed`) and its planned courses with no row go on
+(`added`). Rows for courses it has as registered or in progress stay. A row only
+comes off if UT can add it back, so pass/fail rows, past terms, and topic
+courses whose topic isn't known (planner rows don't record it; one added here
+has it in `acceptedCourses`) stay. Dropping the preview puts `removed` back and
+takes `added` off. Add to plan keeps them, since the new plan is the open audit
+plus the course. `missingPlanned` and `removedPlanned` list what still differs,
+and the panel says to run a new audit, since those hours move the diff too. The
+main audit and the history list are never written. Clicking another course
+cancels the run in flight.
 
 Add to plan and the planner prompt's Remove keep one audit per degree: the
 audit made by the previous Add or Remove of that degree (`planAudits`) is

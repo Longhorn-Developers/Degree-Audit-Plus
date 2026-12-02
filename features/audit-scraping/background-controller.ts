@@ -288,8 +288,8 @@ async function findReplacedPlanAudit(
   return previous;
 }
 
-// Plans one course on UT, reruns the open audit's degree with it, and diffs
-// that against the open audit.
+// Plans one course on UT on top of the open audit's planned courses, reruns
+// that audit's degree with it, and diffs that against the open audit.
 async function previewCourse(
   course: PlannerSyncTarget,
   mainAuditId: string,
@@ -306,6 +306,14 @@ async function previewCourse(
   const { auditId, audit, percentage, steps } = await queueRun({
     preview: course,
     degree: card.degree,
+    auditCourses: Object.values(main.courses).map(
+      ({ code, semester, status, future }) => ({
+        code,
+        semester,
+        status,
+        future,
+      }),
+    ),
   });
 
   // UT's percentages, same as the dashboard shows

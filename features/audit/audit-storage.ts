@@ -231,6 +231,10 @@ function getAcceptedCoursesItem() {
   return (acceptedCoursesItem ??= createAcceptedCoursesItem());
 }
 
+export function getAcceptedCourses(): Promise<AcceptedCourse[]> {
+  return getAcceptedCoursesItem().getValue();
+}
+
 export async function acceptPendingPreview(): Promise<AcceptedCourse | null> {
   const pending = await getPendingPreview();
   if (!pending) return null;
