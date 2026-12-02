@@ -85,7 +85,9 @@ export default function CoursePreviewList({
   const isAdding = useRef(false);
   const acceptedAuditId = useRef<string | null>(null);
 
-  // audit changed elsewhere so the preview is stale; skip our own Add to plan
+  // audit changed elsewhere (another audit opened, or a planned course
+  // removed) so the preview is stale, and only that audit's planned courses
+  // keep their check; skip our own Add to plan
   useEffect(() => {
     const accepted = currentAuditId === acceptedAuditId.current;
     acceptedAuditId.current = null;
@@ -94,6 +96,7 @@ export default function CoursePreviewList({
     shownCourse.current = null;
     setSelectedId(null);
     setPreview({ status: "idle" });
+    setAddedIds(new Set());
   }, [currentAuditId]);
 
   const previewCourse = async (course: CatalogCourse) => {
