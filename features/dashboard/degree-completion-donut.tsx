@@ -69,7 +69,13 @@ const DegreeCompletionDonut = (styleProps: GraphStyleProps) => {
             <p>{toPercent(bar.percentage.current, bar.percentage.total)}%</p>
           </HStack>
           <div className="text-sm">
-            ({bar.percentage.current}/{bar.percentage.total}) courses completed
+            <p>
+              ({bar.percentage.current}/{bar.percentage.total}) courses
+              completed
+            </p>
+            <p>
+              ({bar.percentage.planned}/{bar.percentage.total}) courses planned
+            </p>
           </div>
         </VStack>
       )}
