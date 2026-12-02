@@ -68,7 +68,8 @@ export default function CoursePreviewList({
   const { currentAuditId, setCurrentAuditId, courseMap } = useAuditContext();
   const [selectedId, setSelectedId] = useState<number | null>(null);
   const [preview, setPreview] = useState<Preview>({ status: "idle" });
-  const [addedIds, setAddedIds] = useState<ReadonlySet<number>>(new Set());
+  // checked = planned in the open audit, so Add to plan and removing a course
+  // both show once the dashboard switches to the audit they made
   const inAuditIds = useMemo(
     () =>
       findCoursesInAudit(
@@ -77,17 +78,14 @@ export default function CoursePreviewList({
       ),
     [courses, courseMap],
   );
-  const isAdded = (course: CatalogCourse) =>
-    addedIds.has(course.uniqueId) || inAuditIds.has(course.uniqueId);
+  const isAdded = (course: CatalogCourse) => inAuditIds.has(course.uniqueId);
   const latest = useRef(0);
   // refs, not state, so a double click in the same frame is still caught
   const shownCourse = useRef<number | null>(null);
   const isAdding = useRef(false);
   const acceptedAuditId = useRef<string | null>(null);
 
-  // audit changed elsewhere (another audit opened, or a planned course
-  // removed) so the preview is stale, and only that audit's planned courses
-  // keep their check; skip our own Add to plan
+  // audit changed elsewhere so the preview is stale; skip our own Add to plan
   useEffect(() => {
     const accepted = currentAuditId === acceptedAuditId.current;
     acceptedAuditId.current = null;
@@ -96,7 +94,6 @@ export default function CoursePreviewList({
     shownCourse.current = null;
     setSelectedId(null);
     setPreview({ status: "idle" });
-    setAddedIds(new Set());
   }, [currentAuditId]);
 
   const previewCourse = async (course: CatalogCourse) => {
@@ -171,7 +168,6 @@ export default function CoursePreviewList({
     if (response?.success) {
       acceptedAuditId.current = response.auditId;
       setCurrentAuditId(response.auditId);
-      setAddedIds((ids) => new Set(ids).add(courseId));
     }
 
     if (request !== latest.current) return;
