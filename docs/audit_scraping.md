@@ -119,7 +119,9 @@ click ──PREVIEW_COURSE {course, auditId}──▶ previewCourse()
 
 `diff` is an `AuditDiff`: UT's percentage before (the open card) and after (the
 preview run's history row), and one `RuleChange`
-per rule whose applied hours moved. A preview reruns the degree of the audit
+per rule whose applied hours went up from the open audit. Rules that went down
+come from UT moving courses around or the planner changing, so they aren't
+shown. A preview reruns the degree of the audit
 the dashboard has open and is compared with that audit. Each history card has
 the `degree` (degree plan + catalog year) read off its Rerun link; a card
 without one (Slotting, SSI, 12th Class Day, or a minor/certificate, which is
