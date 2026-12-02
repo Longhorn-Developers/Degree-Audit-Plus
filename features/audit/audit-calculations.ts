@@ -183,7 +183,9 @@ export function calculateWeightedDegreeCompletion(
 
 // --------------------------------------------------------- diffing audits
 
-// Every rule whose applied hours moved between two audits of the same degree.
+// Every rule the new audit adds to, counted from the open audit. Rules that
+// went down are left out: UT moving courses between rules, or planned courses
+// the planner no longer has, isn't something the previewed course did.
 export function diffAudits(
   before: CachedAuditData,
   after: CachedAuditData,
@@ -191,7 +193,7 @@ export function diffAudits(
   const old = new Map(ruleProgress(before).map((rule) => [keyOf(rule), rule]));
   const rules = ruleProgress(after).flatMap((now): RuleChange[] => {
     const appliedBefore = old.get(keyOf(now))?.applied ?? 0;
-    if (appliedBefore === now.applied) return [];
+    if (now.applied <= appliedBefore) return [];
     return [
       {
         requirement: now.requirement,

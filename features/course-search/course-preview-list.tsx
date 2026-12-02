@@ -9,7 +9,7 @@ import { useAuditContext } from "@/features/audit/audit-provider";
 import { mapCatalogCourseToPreview } from "@/features/catalog/catalog-course-mappers";
 import { sendRuntimeMessage, type CoursePreview } from "@/lib/browser/messages";
 import { capPercentage, cn } from "@/lib/utils";
-import { CheckIcon, InfoIcon, MinusIcon } from "@phosphor-icons/react";
+import { CheckIcon, InfoIcon } from "@phosphor-icons/react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import CourseCard from "./course-card";
 import { getErrorMessage } from "./error-messages";
@@ -68,7 +68,6 @@ export default function CoursePreviewList({
   const { currentAuditId, setCurrentAuditId, courseMap } = useAuditContext();
   const [selectedId, setSelectedId] = useState<number | null>(null);
   const [preview, setPreview] = useState<Preview>({ status: "idle" });
-  const [addedIds, setAddedIds] = useState<ReadonlySet<number>>(new Set());
   const inAuditIds = useMemo(
     () =>
       findCoursesInAudit(
@@ -77,8 +76,7 @@ export default function CoursePreviewList({
       ),
     [courses, courseMap],
   );
-  const isAdded = (course: CatalogCourse) =>
-    addedIds.has(course.uniqueId) || inAuditIds.has(course.uniqueId);
+  const isAdded = (course: CatalogCourse) => inAuditIds.has(course.uniqueId);
   const latest = useRef(0);
   // refs, not state, so a double click in the same frame is still caught
   const shownCourse = useRef<number | null>(null);
@@ -168,7 +166,6 @@ export default function CoursePreviewList({
     if (response?.success) {
       acceptedAuditId.current = response.auditId;
       setCurrentAuditId(response.auditId);
-      setAddedIds((ids) => new Set(ids).add(courseId));
     }
 
     if (request !== latest.current) return;
@@ -271,32 +268,16 @@ function PreviewResult({
         <InfoBox>Doesn't fulfill any degree requirements</InfoBox>
       ) : (
         rules.map((rule) => {
-          // UT can move another course off a rule to make room for this one.
           const change = rule.appliedAfter - rule.appliedBefore;
-          const adds = change > 0;
-          const Icon = adds ? CheckIcon : MinusIcon;
           return (
             <div
               key={`${rule.requirement}|${rule.rule}`}
-              className={cn(
-                "flex items-center gap-2.5 rounded-md border px-3 py-2",
-                adds
-                  ? "border-dap-plan-green bg-dap-plan-green/10"
-                  : "border-gray-400 bg-surface",
-              )}
+              className="flex items-center gap-2.5 rounded-md border border-dap-plan-green bg-dap-plan-green/10 px-3 py-2"
             >
-              <Icon
-                size={18}
-                className={cn(
-                  "shrink-0",
-                  adds ? "text-dap-plan-green" : "text-gray-500",
-                )}
-              />
+              <CheckIcon size={18} className="shrink-0 text-dap-plan-green" />
               <p className="text-sm">
-                {adds ? "Adds" : "Removes"} {Math.abs(change)}{" "}
-                {rule.unit === "hours" ? "credit hour" : "course"}
-                {Math.abs(change) === 1 ? "" : "s"} {adds ? "to" : "from"}{" "}
-                {rule.requirement}: {rule.rule}
+                Adds {change} {rule.unit === "hours" ? "credit hour" : "course"}
+                {change === 1 ? "" : "s"} to {rule.requirement}: {rule.rule}
               </p>
             </div>
           );

@@ -155,11 +155,11 @@ const parseRequirementCode = (
   text: string,
 ): { code: string; description: string } => {
   const colonIndex = text.indexOf(":");
-  if (colonIndex > 0) {
-    return {
-      code: text.slice(0, colonIndex).trim(),
-      description: text.slice(colonIndex + 1).trim(),
-    };
+  const description = text.slice(colonIndex + 1).trim();
+  // "...minor program: http://bit.ly/UTMinors" is one sentence ending in a
+  // link, so the link stays on the header line
+  if (colonIndex > 0 && !/^https?:\/\//i.test(description)) {
+    return { code: text.slice(0, colonIndex).trim(), description };
   }
   return { code: text, description: "" };
 };

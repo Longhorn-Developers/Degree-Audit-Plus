@@ -45,10 +45,15 @@ export interface AuditDiff {
 // `row` is null when the course was already planned, so dropping the preview
 // leaves it alone. `auditId` is null until UT has the audit. The audit stays
 // on UT, hidden from the app, until it's added to the plan or dropped.
+// `removed` and `added` are the rows changed so the planner matched the open
+// audit's planned courses: dropping the preview puts them back the way they
+// were, adding it to the plan keeps them.
 export interface PendingPreview {
   course: PlannerSyncTarget;
   row: PlannerRowKey | null;
   auditId: string | null;
+  removed?: PlannerSyncTarget[];
+  added?: PlannerRowKey[];
 }
 
 export interface AcceptedCourse {

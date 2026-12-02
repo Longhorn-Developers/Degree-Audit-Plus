@@ -48,7 +48,7 @@ const DegreeCompletionDonut = (styleProps: GraphStyleProps) => {
     <MultiDonutGraph
       {...styleProps}
       gap={0}
-      barEndRounding="square"
+      barEndRounding="round"
       bars={bars}
       darkeningFactor={0.9}
       plannedOpacity={0.8}
@@ -69,7 +69,13 @@ const DegreeCompletionDonut = (styleProps: GraphStyleProps) => {
             <p>{toPercent(bar.percentage.current, bar.percentage.total)}%</p>
           </HStack>
           <div className="text-sm">
-            ({bar.percentage.current}/{bar.percentage.total}) courses completed
+            <p>
+              ({bar.percentage.current}/{bar.percentage.total}) courses
+              completed
+            </p>
+            <p>
+              ({bar.percentage.planned}/{bar.percentage.total}) courses planned
+            </p>
           </div>
         </VStack>
       )}

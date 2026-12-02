@@ -36,7 +36,7 @@ export default function Modal({
         onClick={(event) => event.stopPropagation()}
       >
         <div className="px-7 pt-7 pb-7">
-          <h2 className="text-3xl leading-none font-bold text-text mb-8">
+          <h2 className="text-2xl leading-none font-bold text-text mb-8">
             {title}
           </h2>
           {children}

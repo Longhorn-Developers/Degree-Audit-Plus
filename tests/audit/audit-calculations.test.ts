@@ -58,6 +58,23 @@ test("counts planned courses on top of applied hours", () => {
   expect(rules[0]).toMatchObject({ appliedBefore: 0, appliedAfter: 3 });
 });
 
+test("rules that went down from the open audit aren't reported", () => {
+  const before = audit(rule("U.S. History", 3));
+  const after = audit(rule("U.S. History", 0));
+  after.requirements[0].rules[1] = rule("Government", 6);
+
+  expect(diffAudits(before, after)).toEqual([
+    {
+      requirement: "CORE",
+      rule: "Government",
+      unit: "hours",
+      required: 6,
+      appliedBefore: 3,
+      appliedAfter: 6,
+    },
+  ]);
+});
+
 test("an audit that changed nothing has no rule changes", () => {
   const same = audit(rule("U.S. History", 3));
   expect(diffAudits(same, same)).toEqual([]);
