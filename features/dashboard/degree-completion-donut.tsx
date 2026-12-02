@@ -48,7 +48,7 @@ const DegreeCompletionDonut = (styleProps: GraphStyleProps) => {
     <MultiDonutGraph
       {...styleProps}
       gap={0}
-      barEndRounding="square"
+      barEndRounding="round"
       bars={bars}
       darkeningFactor={0.9}
       plannedOpacity={0.8}
