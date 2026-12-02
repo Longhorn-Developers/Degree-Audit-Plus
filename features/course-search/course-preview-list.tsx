@@ -68,7 +68,6 @@ export default function CoursePreviewList({
   const { currentAuditId, setCurrentAuditId, courseMap } = useAuditContext();
   const [selectedId, setSelectedId] = useState<number | null>(null);
   const [preview, setPreview] = useState<Preview>({ status: "idle" });
-  const [addedIds, setAddedIds] = useState<ReadonlySet<number>>(new Set());
   const inAuditIds = useMemo(
     () =>
       findCoursesInAudit(
@@ -77,8 +76,7 @@ export default function CoursePreviewList({
       ),
     [courses, courseMap],
   );
-  const isAdded = (course: CatalogCourse) =>
-    addedIds.has(course.uniqueId) || inAuditIds.has(course.uniqueId);
+  const isAdded = (course: CatalogCourse) => inAuditIds.has(course.uniqueId);
   const latest = useRef(0);
   // refs, not state, so a double click in the same frame is still caught
   const shownCourse = useRef<number | null>(null);
@@ -168,7 +166,6 @@ export default function CoursePreviewList({
     if (response?.success) {
       acceptedAuditId.current = response.auditId;
       setCurrentAuditId(response.auditId);
-      setAddedIds((ids) => new Set(ids).add(courseId));
     }
 
     if (request !== latest.current) return;
