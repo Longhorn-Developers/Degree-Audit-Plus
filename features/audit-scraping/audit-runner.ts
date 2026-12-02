@@ -201,10 +201,6 @@ async function deleteReplacedAudit(
   }
 }
 
-// Plans `course` on top of the open audit's planned courses, so the preview
-// is that audit plus this course. Planner rows the audit doesn't have come
-// off, and its planned courses missing from the planner go on. The pending
-// preview is saved after every change, so a failed run is undone too.
 async function planPreview(
   course: PlannerSyncTarget,
   auditCourses: AuditCourseRef[] = [],
@@ -264,7 +260,6 @@ async function planPreview(
   await savePendingPreview(pending);
 }
 
-// The add link for a course, its topic picked by topicId.
 async function resolveAddLink(
   course: PlannerSyncTarget,
 ): Promise<PlannerAddLink> {
@@ -277,8 +272,6 @@ async function resolveAddLink(
   return link;
 }
 
-// null when UT can't add the course: it isn't listed for its term, or it's a
-// topic course whose topic isn't known
 async function findAddLink(
   course: PlannerSyncTarget,
 ): Promise<PlannerAddLink | null> {
@@ -295,8 +288,6 @@ async function findAddLink(
   }
 }
 
-// Planner rows don't record a topic, so a topic course's comes from when it
-// was added to the plan here.
 function withKnownTopic(
   course: PlannerSyncTarget,
   accepted: AcceptedCourse[],
@@ -311,7 +302,6 @@ function withKnownTopic(
   return topicId ? { ...course, topicId } : course;
 }
 
-// Puts back a row a preview took off. One UT no longer lists can't come back.
 async function putBack(course: PlannerSyncTarget): Promise<void> {
   const link = await findAddLink(course);
   if (!link) {

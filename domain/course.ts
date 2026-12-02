@@ -218,8 +218,6 @@ export type AuditCourseRef = Pick<
   "code" | "semester" | "status" | "future"
 >;
 
-// What keeps the planner from matching an audit: rows for courses the audit
-// doesn't have at all, and its planned courses with no row.
 export function comparePlannerTo(
   rows: PlannedCourseRow[],
   courses: AuditCourseRef[],
