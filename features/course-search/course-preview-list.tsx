@@ -68,8 +68,6 @@ export default function CoursePreviewList({
   const { currentAuditId, setCurrentAuditId, courseMap } = useAuditContext();
   const [selectedId, setSelectedId] = useState<number | null>(null);
   const [preview, setPreview] = useState<Preview>({ status: "idle" });
-  // checked = planned in the open audit, so Add to plan and removing a course
-  // both show once the dashboard switches to the audit they made
   const inAuditIds = useMemo(
     () =>
       findCoursesInAudit(
