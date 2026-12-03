@@ -7,14 +7,15 @@ import type {
   CachedAuditData,
   RequirementRule,
 } from "@/domain/audit";
-import type {
-  Course,
-  CourseCompletionMethod,
-  CourseCode,
-  CourseId,
-  PlannableStatus,
-  Status,
-  StringSemester,
+import {
+  type Course,
+  type CourseCompletionMethod,
+  type CourseCode,
+  type CourseId,
+  type PlannableStatus,
+  type Status,
+  type StringSemester,
+  isUserPlannedCourse,
 } from "@/domain/course";
 import type { RequirementProgressUnit } from "@/domain/progress";
 
@@ -200,7 +201,7 @@ export function scrapeRequirementSections(
       let planned = 0;
       for (const courseId of rule.courses) {
         const course = courses[courseId];
-        if (course?.status !== "Planned") continue;
+        if (!isUserPlannedCourse(course)) continue;
         planned += rule.progressUnit === "courses" ? 1 : course.hours;
       }
       const isGpaRule = /gpa/i.test((cells[3] as HTMLElement).innerText);

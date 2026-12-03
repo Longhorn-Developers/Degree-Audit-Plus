@@ -7,7 +7,12 @@ import type {
   DuplicateCourseRequirementFlag,
   RequirementRule,
 } from "@/domain/audit";
-import type { Course, CourseCode, CourseId } from "@/domain/course";
+import {
+  isUserPlannedCourse,
+  type Course,
+  type CourseCode,
+  type CourseId,
+} from "@/domain/course";
 import type { CurrentAuditProgress } from "@/domain/progress";
 
 // Section classification by title. These are core audit vocabulary: calculations
@@ -124,7 +129,7 @@ export function getRulePlannedProgress(
 
   rule.courses.forEach((courseId) => {
     const course = courses[courseId];
-    if (!course || course.status !== "Planned") {
+    if (!course || !isUserPlannedCourse(course)) {
       return;
     }
 
