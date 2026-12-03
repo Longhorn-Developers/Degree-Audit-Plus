@@ -62,6 +62,12 @@ export function isDeletableCourse(
   return course?.status === "Planned" && !course.future;
 }
 
+export function isUserPlannedCourse(
+  course: Pick<Course, "status" | "future"> | undefined,
+): boolean {
+  return course?.status === "Planned" && !course.future;
+}
+
 export type PlannedCourseOutline = Omit<Course, "id" | "status"> & {
   status: "Planned";
 };
