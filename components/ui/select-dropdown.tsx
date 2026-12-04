@@ -65,6 +65,12 @@ export default function SelectDropdown({
             setIsOpen(true);
             event.target.select();
           }}
+          onMouseDown={(event) => {
+            if (isOpen) return;
+            event.preventDefault();
+            event.currentTarget.focus();
+            event.currentTarget.select();
+          }}
           onClick={() => {
             if (isOpen) return;
             setQuery(value);
