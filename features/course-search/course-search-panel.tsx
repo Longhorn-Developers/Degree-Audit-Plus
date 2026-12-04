@@ -2,7 +2,7 @@ import Button from "@/components/ui/button";
 import SelectDropdown from "@/components/ui/select-dropdown";
 import type { CatalogCourse } from "@/domain/catalog";
 import type { CoreArea } from "@/domain/course";
-import { matchesCatalogQuery } from "@/features/catalog/catalog-course-mappers";
+import { filterCatalogCourses } from "@/features/catalog/catalog-course-mappers";
 import { searchCatalogCourses } from "@/features/catalog/catalog-db";
 import { DEPARTMENT_MAP } from "@/features/catalog/department-map";
 import { cn } from "@/lib/utils";
@@ -12,7 +12,7 @@ import {
   CircleNotchIcon,
   MagnifyingGlassIcon,
 } from "@phosphor-icons/react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import CoursePreviewList from "./course-preview-list";
 import type { CourseSearchData } from "./course-search-state";
 import { useCourseSearchContext } from "./course-search-provider";
@@ -163,11 +163,10 @@ function CourseSearchResults({
   searchQuery: string;
   setSearchQuery: (searchQuery: string) => void;
 }) {
-  const normalizedQuery = searchQuery.trim().toLowerCase();
-
-  const filteredCourses = isGeneric
-    ? courses.filter((course) => matchesCatalogQuery(course, normalizedQuery))
-    : courses;
+  const filteredCourses = useMemo(
+    () => (isGeneric ? filterCatalogCourses(courses, searchQuery) : courses),
+    [courses, isGeneric, searchQuery],
+  );
 
   const handleSearchChange = (
     event: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>,

@@ -4,7 +4,7 @@ import type { CoreArea } from "@/domain/course";
 import {
   dedupeCatalogCoursesByCode,
   dedupeCatalogCoursesByCodeAndTitle,
-  matchesCatalogQuery,
+  filterCatalogCourses,
 } from "./catalog-course-mappers";
 import { DEPARTMENT_MAP } from "./department-map";
 
@@ -57,8 +57,6 @@ export function searchCatalogCourses(filters: {
   upperDivision: boolean;
   core?: CoreArea;
 }): Promise<CatalogCourse[]> {
-  // Normalize the search inputs once before filtering the collection.
-  const normalizedQuery = filters.searchQuery.trim().toLowerCase();
   const departmentCodes = filters.department
     ? getDepartmentCodesByName(filters.department)
     : [];
@@ -69,9 +67,6 @@ export function searchCatalogCourses(filters: {
 
   return base
     .filter((course) => {
-      // Match the search text against code, title, short name, and instructors.
-      const matchesQuery = matchesCatalogQuery(course, normalizedQuery);
-
       // Match the selected department name against the stored department codes.
       const matchesDepartment =
         departmentCodes.length === 0 ||
@@ -83,8 +78,9 @@ export function searchCatalogCourses(filters: {
         filters.lowerDivision === filters.upperDivision ||
         (filters.lowerDivision ? courseLevel < 20 : courseLevel >= 20);
 
-      return matchesQuery && matchesDepartment && matchesDivision;
+      return matchesDepartment && matchesDivision;
     })
     .toArray()
-    .then(dedupeCatalogCoursesByCodeAndTitle);
+    .then(dedupeCatalogCoursesByCodeAndTitle)
+    .then((courses) => filterCatalogCourses(courses, filters.searchQuery));
 }
