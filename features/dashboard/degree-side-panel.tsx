@@ -1,5 +1,6 @@
 import { VStack } from "@/components/ui/stack";
 import type { ReactNode } from "react";
+import { useEffect, useState } from "react";
 import DegreeCompletionDonut from "./degree-completion-donut";
 
 interface DegreeSidePanelProps {
@@ -7,18 +8,39 @@ interface DegreeSidePanelProps {
   children?: ReactNode;
 }
 
+const COMPACT_RAIL_QUERY = "(max-height: 900px)";
+
+function useCompactRail() {
+  const [compact, setCompact] = useState(false);
+
+  useEffect(() => {
+    const mediaQuery = window.matchMedia(COMPACT_RAIL_QUERY);
+    const update = () => setCompact(mediaQuery.matches);
+
+    update();
+    mediaQuery.addEventListener("change", update);
+    return () => mediaQuery.removeEventListener("change", update);
+  }, []);
+
+  return compact;
+}
+
 export default function DegreeSidePanel({
   searchPanel,
   children,
 }: DegreeSidePanelProps) {
+  const compactRail = useCompactRail();
+
   return (
     <VStack
       className="w-[23.25rem] shrink-0 self-start bg-background sticky top-0"
       y="stretch"
       x="center"
     >
-      <DegreeCompletionDonut size={280} />
-      <div className="w-[23.25rem] mt-10 p-6 rounded-lg border border-gray-200 bg-background transition-[border-color,background-color,box-shadow] duration-700 has-[[data-highlighted]]:border-dap-orange has-[[data-highlighted]]:ring-1 has-[[data-highlighted]]:ring-dap-orange has-[[data-highlighted]]:bg-dap-orange/5">
+      <DegreeCompletionDonut size={compactRail ? 220 : 280} />
+      <div
+        className={`w-[23.25rem] ${compactRail ? "mt-4" : "mt-10"} p-6 rounded-lg border border-gray-200 bg-background transition-[border-color,background-color,box-shadow] duration-700 has-[[data-highlighted]]:border-dap-orange has-[[data-highlighted]]:ring-1 has-[[data-highlighted]]:ring-dap-orange has-[[data-highlighted]]:bg-dap-orange/5`}
+      >
         {searchPanel}
       </div>
       {children}
