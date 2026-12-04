@@ -56,7 +56,7 @@ const Sidebar = () => {
       className={cn(
         "py-5 h-full min-h-screen flex flex-col fixed left-0 top-0 z-20 bg-background border-r border-dap-border whitespace-nowrap overflow-hidden transition-[width] duration-300 ease-out",
         {
-          "w-[365px]": sidebarIsOpen,
+          "w-[404px]": sidebarIsOpen,
           "w-0 pointer-events-none": !sidebarIsOpen,
         },
       )}

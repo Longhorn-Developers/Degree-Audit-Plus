@@ -37,7 +37,7 @@ const SidePanel = () => {
 
   return (
     <DegreeSidePanel searchPanel={<CourseSearchPanel />}>
-      <VStack gap={4} className="w-sm mt-4">
+      <VStack gap={4} className="w-[23.25rem] mt-4">
         {gpaRule ? (
           <GPATotalsCard
             degreeName={currentAuditName}
