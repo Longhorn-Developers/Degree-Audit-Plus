@@ -17,6 +17,7 @@ import {
   DragOverlay,
   pointerWithin,
 } from "@dnd-kit/core";
+import { useSessionState } from "@/features/course-search/course-search-state";
 import { getErrorMessage } from "@/features/course-search/error-messages";
 import { cn } from "@/lib/utils";
 import { CaretDownIcon, PlusIcon } from "@phosphor-icons/react";
@@ -46,7 +47,11 @@ const SemesterDropdowns = () => {
   const [deletingId, setDeletingId] = useState<CourseId | null>(null);
   const [confirmingId, setConfirmingId] = useState<CourseId | null>(null);
   const confirmingCourse = confirmingId ? courseMap[confirmingId] : undefined;
-  const [pickedYear, setPickedYear] = useState<string | null>(null);
+  // Session storage so the filter survives a trip to the audit view and back.
+  const [pickedYear, setPickedYear] = useSessionState<string | null>(
+    "plannerSchoolYear",
+    null,
+  );
 
   useEffect(() => {
     if (deletingId && !courseMap[deletingId]) setDeletingId(null);
