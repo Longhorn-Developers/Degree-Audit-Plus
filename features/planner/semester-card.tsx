@@ -22,7 +22,6 @@ interface SemesterCardProps {
   semester: StringSemester;
   courses: Course[];
   onDeleteCourse?: (courseId: CourseId) => void;
-  /** Shown as an X in the header; only passed for empty semesters. */
   onDeleteSemester?: () => void;
   isDragging?: boolean;
 

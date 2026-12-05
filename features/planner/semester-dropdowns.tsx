@@ -100,8 +100,6 @@ const SemesterDropdowns = () => {
   );
   const years = [...new Set(sortedSemesters.map(schoolYear))];
   const currentYear = schoolYear(getCurrentSemester());
-  // Until the user picks, show the current school year (or every year if the
-  // plan has nothing in it). Fall back the same way if the picked year empties.
   const selectedYear =
     pickedYear === ALL_YEARS || (pickedYear && years.includes(pickedYear))
       ? pickedYear
@@ -232,11 +230,9 @@ const SemesterDropdowns = () => {
         <Button
           className="gap-3 rounded-md bg-dap-plan-green text-lg font-bold"
           onClick={() => {
-            // Fill the earliest gap after the current semester.
             let added = nextSemester(getCurrentSemester());
             while (added in combined) added = nextSemester(added);
             setExtraEmptySemesters((prev) => [...prev, added]);
-            // Jump to the new semester's year so the user sees it appear.
             if (selectedYear !== ALL_YEARS) setPickedYear(schoolYear(added));
           }}
         >

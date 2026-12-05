@@ -39,7 +39,6 @@ export function nextSemester(semester: StringSemester): StringSemester {
   }
 }
 
-/** The school year a semester falls in: Fall starts it, Spring and Summer end it. */
 export function schoolYear(semester: StringSemester): string {
   const [season, year] = semester.split(" ");
   const start = season === "Fall" ? Number(year) : Number(year) - 1;
