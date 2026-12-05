@@ -38,6 +38,12 @@ export function nextSemester(semester: StringSemester): StringSemester {
       return `Spring ${Number(year) + 1}`;
   }
 }
+
+export function schoolYear(semester: StringSemester): string {
+  const [season, year] = semester.split(" ");
+  const start = season === "Fall" ? Number(year) : Number(year) - 1;
+  return `${start}–${start + 1}`;
+}
 export type CourseCompletionMethod =
   | "Transfer"
   | "Credit By Exam"
