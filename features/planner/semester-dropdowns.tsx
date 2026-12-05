@@ -47,7 +47,6 @@ const SemesterDropdowns = () => {
   const [deletingId, setDeletingId] = useState<CourseId | null>(null);
   const [confirmingId, setConfirmingId] = useState<CourseId | null>(null);
   const confirmingCourse = confirmingId ? courseMap[confirmingId] : undefined;
-  // Session storage so the filter survives a trip to the audit view and back.
   const [pickedYear, setPickedYear] = useSessionState<string | null>(
     "plannerSchoolYear",
     null,
