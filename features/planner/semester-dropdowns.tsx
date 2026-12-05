@@ -1,11 +1,13 @@
 import Button from "@/components/ui/button";
 import Modal from "@/components/ui/modal";
-import { Grid } from "@/components/ui/stack";
+import { Grid, HStack } from "@/components/ui/stack";
 import { useAuditContext } from "@/features/audit/audit-provider";
 import {
   CourseId,
+  getCurrentSemester,
   isDeletableCourse,
   nextSemester,
+  schoolYear,
   sortSemesters,
   StringSemester,
 } from "@/domain/course";
@@ -15,9 +17,10 @@ import {
   DragOverlay,
   pointerWithin,
 } from "@dnd-kit/core";
+import { useSessionState } from "@/features/course-search/course-search-state";
 import { getErrorMessage } from "@/features/course-search/error-messages";
 import { cn } from "@/lib/utils";
-import { PlusIcon } from "@phosphor-icons/react";
+import { CaretDownIcon, PlusIcon } from "@phosphor-icons/react";
 import { useEffect, useMemo, useState } from "react";
 import DeleteCourseZone, {
   DELETE_ZONE_ID,
@@ -26,6 +29,8 @@ import DeleteCourseZone, {
 } from "./delete-course-zone";
 import PlannerCourseCard from "./planner-course-card";
 import SemesterCard from "./semester-card";
+
+const ALL_YEARS = "All Years";
 
 const SemesterDropdowns = () => {
   const { courseMap, semesters, moveCourseToNewSemester, deletePlannedCourse } =
@@ -42,6 +47,10 @@ const SemesterDropdowns = () => {
   const [deletingId, setDeletingId] = useState<CourseId | null>(null);
   const [confirmingId, setConfirmingId] = useState<CourseId | null>(null);
   const confirmingCourse = confirmingId ? courseMap[confirmingId] : undefined;
+  const [pickedYear, setPickedYear] = useSessionState<string | null>(
+    "plannerSchoolYear",
+    null,
+  );
 
   useEffect(() => {
     if (deletingId && !courseMap[deletingId]) setDeletingId(null);
@@ -89,6 +98,22 @@ const SemesterDropdowns = () => {
     extraEmptySemesters,
     semesters,
   ]);
+
+  const sortedSemesters = (Object.keys(combined) as StringSemester[]).sort(
+    sortSemesters,
+  );
+  const years = [...new Set(sortedSemesters.map(schoolYear))];
+  const currentYear = schoolYear(getCurrentSemester());
+  const selectedYear =
+    pickedYear === ALL_YEARS || (pickedYear && years.includes(pickedYear))
+      ? pickedYear
+      : years.includes(currentYear)
+        ? currentYear
+        : ALL_YEARS;
+  const visibleSemesters = sortedSemesters.filter(
+    (semester) =>
+      selectedYear === ALL_YEARS || schoolYear(semester) === selectedYear,
+  );
 
   function onDragOver(event: DragOverEvent) {
     const activeId = event.active.id;
@@ -185,38 +210,60 @@ const SemesterDropdowns = () => {
         });
       }}
     >
-      <Grid className="w-full pb-32" maxCols={2}>
-        {Object.entries(combined)
-          .sort((a, b) =>
-            sortSemesters(a[0] as StringSemester, b[0] as StringSemester),
-          )
-          .map((semester, index) => (
-            <SemesterCard
-              key={index}
-              semester={semester[0] as StringSemester}
-              courses={semester[1]}
-              isDragging={!!activeDragId}
-              onDeleteCourse={
-                deleteState.status === "deleting" ? undefined : setConfirmingId
-              }
-            />
-          ))}
+      <HStack fill x="between" y="middle" className="mb-6">
+        <div className="relative">
+          <select
+            aria-label="School year"
+            value={selectedYear}
+            onChange={(event) => setPickedYear(event.target.value)}
+            className="appearance-none cursor-pointer rounded-md border border-gray-200 bg-background py-2 pl-4 pr-10 text-xl font-semibold text-dap-orange focus:outline-none focus:ring-2 focus:ring-dap-orange"
+          >
+            <option value={ALL_YEARS}>{ALL_YEARS}</option>
+            {years.map((year) => (
+              <option key={year} value={year}>
+                {year}
+              </option>
+            ))}
+          </select>
+          <CaretDownIcon
+            size={18}
+            weight="fill"
+            className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-dap-orange"
+          />
+        </div>
         <Button
-          className="w-full self-start gap-3 rounded-md bg-dap-plan-green text-lg font-bold"
+          className="gap-3 rounded-md bg-dap-plan-green text-lg font-bold"
           onClick={() => {
-            setExtraEmptySemesters((prev) => [
-              ...prev,
-              nextSemester(
-                Object.keys(combined).sort((a, b) =>
-                  sortSemesters(a as StringSemester, b as StringSemester),
-                )[Object.keys(combined).length - 1] as StringSemester,
-              ),
-            ]);
+            let added = nextSemester(getCurrentSemester());
+            while (added in combined) added = nextSemester(added);
+            setExtraEmptySemesters((prev) => [...prev, added]);
+            if (selectedYear !== ALL_YEARS) setPickedYear(schoolYear(added));
           }}
         >
           <PlusIcon size={22} />
           Add Future Semester
         </Button>
+      </HStack>
+      <Grid className="w-full pb-32" maxCols={2}>
+        {visibleSemesters.map((semester) => (
+          <SemesterCard
+            key={semester}
+            semester={semester}
+            courses={combined[semester]}
+            isDragging={!!activeDragId}
+            onDeleteCourse={
+              deleteState.status === "deleting" ? undefined : setConfirmingId
+            }
+            onDeleteSemester={
+              combined[semester].length === 0
+                ? () =>
+                    setExtraEmptySemesters((prev) =>
+                      prev.filter((extra) => extra !== semester),
+                    )
+                : undefined
+            }
+          />
+        ))}
       </Grid>
       <DragOverlay>
         {activeDragId ? (
