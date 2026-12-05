@@ -232,9 +232,9 @@ const SemesterDropdowns = () => {
         <Button
           className="gap-3 rounded-md bg-dap-plan-green text-lg font-bold"
           onClick={() => {
-            const added = nextSemester(
-              sortedSemesters.at(-1) ?? getCurrentSemester(),
-            );
+            // Fill the earliest gap after the current semester.
+            let added = nextSemester(getCurrentSemester());
+            while (added in combined) added = nextSemester(added);
             setExtraEmptySemesters((prev) => [...prev, added]);
             // Jump to the new semester's year so the user sees it appear.
             if (selectedYear !== ALL_YEARS) setPickedYear(schoolYear(added));
