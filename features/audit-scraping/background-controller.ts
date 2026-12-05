@@ -523,7 +523,9 @@ function keepAlive(): () => void {
   return () => clearInterval(timer);
 }
 
-// Any open audits page can host the run; otherwise open one in the background.
+// Any open audits page can host the run; otherwise open one in a minimized
+// window so it never shows up in the user's tab strip. Closing its only tab
+// closes the window too.
 export async function getAuditPageTab(): Promise<{
   tabId: number;
   created: boolean;
@@ -534,9 +536,13 @@ export async function getAuditPageTab(): Promise<{
   const existing = tabs.find((tab) => tab.id !== undefined);
   if (existing?.id !== undefined) return { tabId: existing.id, created: false };
 
-  const tab = await browser.tabs.create({ url: NEW_AUDIT_URL, active: false });
-  if (tab.id === undefined) throw new Error("Failed to open audit page");
-  return { tabId: tab.id, created: true };
+  const auditWindow = await browser.windows.create({
+    url: NEW_AUDIT_URL,
+    state: "minimized",
+  });
+  const tabId = auditWindow?.tabs?.[0]?.id;
+  if (tabId === undefined) throw new Error("Failed to open audit page");
+  return { tabId, created: true };
 }
 
 // A created tab's content script needs a moment to register; retry until it

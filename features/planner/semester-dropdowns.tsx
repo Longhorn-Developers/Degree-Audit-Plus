@@ -210,7 +210,7 @@ const SemesterDropdowns = () => {
         });
       }}
     >
-      <HStack fill x="between" y="middle" className="mb-6">
+      <HStack fill x="between" y="middle" className="mt-1 mb-6">
         <div className="relative">
           <select
             aria-label="School year"
