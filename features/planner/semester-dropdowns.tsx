@@ -254,6 +254,14 @@ const SemesterDropdowns = () => {
             onDeleteCourse={
               deleteState.status === "deleting" ? undefined : setConfirmingId
             }
+            onDeleteSemester={
+              combined[semester].length === 0
+                ? () =>
+                    setExtraEmptySemesters((prev) =>
+                      prev.filter((extra) => extra !== semester),
+                    )
+                : undefined
+            }
           />
         ))}
       </Grid>
