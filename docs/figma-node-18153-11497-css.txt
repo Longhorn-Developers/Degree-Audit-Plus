@@ -1,0 +1,227 @@
+Figma Dev Mode CSS extraction
+===============================
+
+Source
+------
+File: Degree Audit Plus Design
+URL: https://www.figma.com/design/5sMlGTd6T3kO5j3MP1yEGY/Degree-Audit-Plus-Design?node-id=18153-11497&m=dev
+Selected frame: Planner View WIP v3 - Releasing course to delete
+Node ID: 18153:11497
+Captured: 2026-12-05 (America/Chicago)
+
+This document records the CSS and token names exposed by Figma Dev Mode for
+the selected frame and its primary implementation layers. Values below are
+transcribed from Dev Mode; it is a layout/specification reference, not a
+complete generated stylesheet for every descendant layer.
+
+1. Root frame — Planner View WIP v3 - Releasing course to delete
+-----------------------------------------------------------------
+
+```css
+/* Frame: 1440 x 816 */
+width: 1440px;
+height: 816px;
+box-sizing: border-box;
+background: #FFF;
+```
+
+Figma exposes these selection colors on the root:
+
+```css
+/* Token names from Figma */
+--UTRP-Colors-theme-black;
+--color-border;
+--UT-Primary-Colors-ut-burntorange;
+--UT-Primary-Colors-ut-white;
+```
+
+2. Calendar sidebar — node 18153:11498
+----------------------------------------
+
+Figma dimensions: 325 x 816. The frame has a 1px right border and 20px
+vertical padding. Its measured content height is 776px.
+
+```css
+.calendar-sidebar {
+  display: flex;
+  width: 325px;
+  height: 816px;
+  min-width: 325px;
+  padding: var(--spacer-4, 1.5rem) 0;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--spacer-4, 1.5rem);
+  box-sizing: border-box;
+  border-right: 1px solid var(--color-border);
+  background: var(--UT-Primary-Colors-ut-white, #FFF);
+}
+```
+
+Tokens visible in this selection:
+
+```css
+--UT-Primary-Colors-ut-white;
+--color-border;
+--color-icon;
+--color-text-brand;
+--color-icon-brand;
+```
+
+3. Header — node 18153:11694
+------------------------------
+
+Figma measures the header from x=325 to the right edge of the main frame.
+
+```css
+.planner-header {
+  width: 1115px;
+  height: 142px;
+  box-sizing: border-box;
+  background: var(--UT-Primary-Colors-ut-white, #FFF);
+}
+```
+
+Visible header color tokens:
+
+```css
+--UT-Primary-Colors-ut-burntorange;
+--UT-Primary-Colors-ut-white;
+--color-bg-brand;
+--color-text-onbrand;
+```
+
+4. Semester content panel / grid — node 18153:11881 (Group 13)
+----------------------------------------------------------------
+
+Figma reports this as a rounded, bordered group. The non-integer width comes
+from the source artwork; use 714px in production unless exact rendering is
+required.
+
+```css
+.semester-grid {
+  width: 714.097px;
+  height: 877px;
+  box-sizing: border-box;
+  border: 1px solid var(--Border-Color);
+  border-radius: 8px;
+  background: #FAFAF9;
+}
+```
+
+Selection colors/tokens include:
+
+```css
+--UTRP-Colors-theme-black;
+--Border-Color;
+--color-icon-onbrand;
+--Tailwind-Colors-pink-500;
+```
+
+5. Right rail — node 18153:11726 (Frame 1321319148)
+------------------------------------------------------
+
+This is the vertical rail containing the completion visualization and course
+controls. The source frame is taller than the visible viewport because it
+contains vertically flowing content.
+
+```css
+.planner-right-rail {
+  display: flex;
+  width: 295px;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 28px;
+  box-sizing: border-box;
+}
+```
+
+6. Delete course target — node 18153:12030
+-------------------------------------------
+
+Figma's visible bounding box is 780 x 78, while the generated layout code
+uses an 80px height. Use the generated CSS value below.
+
+```css
+.delete-course-zone {
+  display: flex;
+  width: 780px;
+  height: 80px;
+  justify-content: center;
+  align-items: center;
+  gap: 15px;
+  box-sizing: border-box;
+  border-top: 2px solid var(--Tailwind-Colors-red-800, #991B1B);
+  background: var(--Tailwind-Colors-red-50, #FEF2F2);
+}
+```
+
+Related tokens:
+
+```css
+--Tailwind-Colors-red-50;
+--Tailwind-Colors-red-800;
+```
+
+7. Dragging course preview — node 18153:12038 (Group 8)
+---------------------------------------------------------
+
+The course preview on the delete target is a rotated group. The original
+layer is a group, so Figma exposes geometry and colors but not a full layout
+block.
+
+```css
+.dragging-course-preview {
+  width: 291.097px;
+  height: 59.077px;
+  transform: rotate(-5.742deg);
+  box-sizing: border-box;
+  border: 1px solid var(--Tailwind-Colors-red-700);
+  border-radius: 6.22px;
+}
+```
+
+Visible drag-preview tokens:
+
+```css
+--Tailwind-Colors-red-50;
+--Tailwind-Colors-red-700;
+--Tailwind-Colors-red-900;
+--color-icon-onbrand;
+```
+
+8. Interaction inventory exposed by the parent frame
+----------------------------------------------------
+
+Figma lists the following prototype interaction families on this planner
+frame. These are behavioral specs rather than CSS declarations:
+
+- Switch: Click -> Change to
+- Drag Indicator: Press -> Change to
+- Button: Hover / Press -> Change to
+- Caret Button: Hover / Press -> Change to
+- Settings: Hover / Click / Press -> Change to
+- Add Planned Courses, Add UT Courses, Add Transfer Courses: Click -> Open link
+
+9. Assets called out by Dev Mode
+--------------------------------
+
+- trash-open 1: 24 x 24
+- GearSix: 24 x 24
+- Moon: 24 x 24
+- LinkedinLogo: 24 x 24
+- Export: 24 x 24
+- DotsSixVertical: 18.65 x 18.65
+- CaretDown: 24 x 24 (one source layer uses 18.33 x 20)
+- Additional generic Frame icons: 21 x 21 and 28 x 28
+
+Implementation notes
+--------------------
+
+- The page-level geometry is 325px sidebar + 1115px content header = 1440px.
+- The two principal planner columns called out by Dev Mode are a 714px
+  semester content group and a 295px right rail.
+- Preserve the delete zone's red-50 background and red-800 2px top border
+  only while a course is actively being dragged/released for deletion.
+- Use Figma variable names where the project has equivalent tokens; the
+  fallback hex values above are those exposed by Dev Mode.

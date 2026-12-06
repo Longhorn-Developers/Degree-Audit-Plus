@@ -311,9 +311,9 @@ const SemesterDropdowns = () => {
         {activeDragId ? (
           <PlannerCourseCard
             className={cn(
-              "cursor-grabbing transition-transform duration-150",
+              "h-[59.077px] w-[291.097px] cursor-grabbing rounded-[6.22px] transition-transform duration-150",
               isOverDelete &&
-                "-rotate-6 border-dashed border-red-700 bg-dap-red-bg",
+                "rotate-[-5.742deg] border-dashed border-red-700 bg-red-50",
             )}
             courseId={activeDragId}
             showDots

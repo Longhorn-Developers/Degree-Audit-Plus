@@ -42,14 +42,15 @@ export default function DeleteCourseZone({
       role="status"
       aria-hidden={hidden}
       className={cn(
-        "fixed right-0 bottom-0 left-[var(--sidebar-width,0px)] z-10 h-20 overflow-hidden transition-[left] duration-300 ease-out",
+        "fixed bottom-0 left-[var(--sidebar-width,0px)] z-10 h-20 overflow-hidden transition-[left,width] duration-300 ease-out",
         hidden && "pointer-events-none",
       )}
+      style={{ width: "min(780px, calc(100vw - var(--sidebar-width, 0px)))" }}
     >
       <div
         className={cn(
-          "flex h-full items-center justify-center gap-2 border-t border-red-700 text-sm font-semibold text-red-700 transition-[translate,background-color] duration-200 ease-out",
-          releasing ? "bg-red-200" : "bg-dap-red-bg",
+          "flex h-full items-center justify-center gap-[15px] border-t-2 border-red-800 bg-red-50 text-sm font-semibold text-red-700 transition-[translate,background-color] duration-200 ease-out",
+          releasing && "bg-red-100",
           hidden ? "translate-y-full" : "translate-y-0",
         )}
       >

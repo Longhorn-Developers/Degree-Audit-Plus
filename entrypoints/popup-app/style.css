@@ -101,7 +101,9 @@ body {
   overflow: hidden;
 }
 
-#root {
+#degree-audit-plus-popup-root-container {
+  width: 438px;
+  min-height: 300px;
   border-radius: 16px;
   overflow: hidden;
   box-shadow:

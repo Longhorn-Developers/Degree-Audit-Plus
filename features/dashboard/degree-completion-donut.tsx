@@ -79,8 +79,10 @@ const DegreeCompletionDonut = (styleProps: GraphStyleProps) => {
       )}
     >
       <VStack centered gap={0}>
-        <div className="text-2xl font-bold">{overallPercentage}%</div>
-        <div className="text-lg leading-tight text-center w-[80%]">
+        <div className="text-base font-bold leading-none">
+          {overallPercentage}%
+        </div>
+        <div className="w-[4.25rem] text-center text-xs leading-[1.1]">
           Degree Completion
         </div>
       </VStack>
