@@ -23,6 +23,7 @@ export default function SelectDropdown({
 }: SelectDropdownProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [query, setQuery] = useState("");
+  const [opensUp, setOpensUp] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
 
   // Untouched text (still the current value) shows the full list.
@@ -32,6 +33,16 @@ export default function SelectDropdown({
       : options.filter((option) =>
           option.toLowerCase().includes(query.trim().toLowerCase()),
         );
+
+  const open = () => {
+    const rect = containerRef.current?.getBoundingClientRect();
+    if (rect) {
+      const below = window.innerHeight - rect.bottom;
+      setOpensUp(below < 248 && rect.top > below);
+    }
+    setQuery(value);
+    setIsOpen(true);
+  };
 
   const close = () => {
     setIsOpen(false);
@@ -61,8 +72,7 @@ export default function SelectDropdown({
           placeholder={placeholder}
           disabled={disabled}
           onFocus={(event) => {
-            setQuery(value);
-            setIsOpen(true);
+            open();
             event.target.select();
           }}
           onMouseDown={(event) => {
@@ -73,8 +83,7 @@ export default function SelectDropdown({
           }}
           onClick={() => {
             if (isOpen) return;
-            setQuery(value);
-            setIsOpen(true);
+            open();
           }}
           onChange={(event) => {
             setIsOpen(true);
@@ -103,7 +112,12 @@ export default function SelectDropdown({
         />
 
         {isOpen && (
-          <div className="absolute left-0 right-0 mt-2 bg-background border border-dap-border rounded-lg shadow-lg z-10 max-h-60 overflow-y-auto">
+          <div
+            className={cn(
+              "absolute left-0 right-0 bg-background border border-dap-border rounded-lg shadow-lg z-10 max-h-60 overflow-y-auto",
+              opensUp ? "bottom-full mb-2" : "mt-2",
+            )}
+          >
             <div className="p-2 space-y-1">
               {matches.length === 0 ? (
                 <p className="px-4 py-3 text-base text-gray-500">No matches</p>
