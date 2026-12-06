@@ -56,7 +56,7 @@ const Sidebar = () => {
       className={cn(
         "py-5 h-full min-h-screen flex flex-col fixed left-0 top-0 z-20 bg-background border-r border-dap-border whitespace-nowrap overflow-hidden transition-[width] duration-300 ease-out",
         {
-          "w-[404px]": sidebarIsOpen,
+          "w-[301px]": sidebarIsOpen,
           "w-0 pointer-events-none": !sidebarIsOpen,
         },
       )}
@@ -64,10 +64,10 @@ const Sidebar = () => {
       {...(!sidebarIsOpen ? { inert: true } : {})}
     >
       {/* Header */}
-      <div className="px-8 pb-4 flex items-center justify-between gap-4 w-full">
+      <div className="px-6 pb-4 flex items-center justify-between gap-3 w-full">
         <div className="flex items-center gap-2">
-          <img src={logo} alt="DAP Logo" className="w-16 h-16" />
-          <span className="text-dap-orange font-semibold text-2xl">
+          <img src={logo} alt="DAP Logo" className="w-7 h-7" />
+          <span className="text-dap-orange font-semibold text-lg">
             Degree Audit Plus
           </span>
         </div>
@@ -80,10 +80,10 @@ const Sidebar = () => {
       </div>
 
       {/* Scrollable Content */}
-      <div className="flex-1 overflow-y-auto px-8">
+      <div className="flex-1 overflow-y-auto px-6">
         {/* MY AUDITS Section */}
         <div className="flex items-center justify-between">
-          <span className="text-[19px] font-bold tracking-[-0.19px]">
+          <span className="text-base font-bold tracking-[-0.16px]">
             MY AUDITS
           </span>
           <button className="p-1 hover:bg-black/5 rounded">
@@ -91,16 +91,14 @@ const Sidebar = () => {
           </button>
         </div>
 
-        <div className="mt-2 flex flex-col gap-3">
+        <div className="mt-2 flex flex-col gap-2">
           {audits.length === 0 ? (
             <p className="text-sm text-muted">No audits found</p>
           ) : (
             <>
               {pinnedAudits.length > 0 && (
                 <>
-                  <p className="text-xs font-semibold text-muted uppercase tracking-wide">
-                    Pinned
-                  </p>
+                  <p className="text-[10px] font-medium text-muted">Pinned</p>
                   {pinnedAudits.map(renderCard)}
                 </>
               )}
@@ -108,7 +106,7 @@ const Sidebar = () => {
               {unpinnedAudits.length > 0 && (
                 <>
                   {pinnedAudits.length > 0 && (
-                    <p className="text-xs font-semibold text-muted uppercase tracking-wide">
+                    <p className="text-[10px] font-medium text-muted">
                       Unpinned
                     </p>
                   )}
@@ -123,31 +121,29 @@ const Sidebar = () => {
         <hr className="my-5 border-dap-border" />
 
         {/* RESOURCES Section */}
-        <div className="text-[19px] font-bold tracking-[-0.19px]">
-          RESOURCES
-        </div>
+        <div className="text-base font-bold tracking-[-0.16px]">RESOURCES</div>
         <div className="mt-3 flex flex-col gap-2 ">
           <a
             href="#"
-            className="text-dap-orange text-base leading-[22px] font-medium hover:underline flex items-center gap-1"
+            className="text-dap-orange text-sm leading-5 font-medium hover:underline flex items-center gap-1"
           >
             UT Core Requirements <ArrowUpRightIcon size={14} />
           </a>
           <a
             href="#"
-            className="text-dap-orange text-base leading-[22px] font-medium hover:underline flex items-center gap-1"
+            className="text-dap-orange text-sm leading-5 font-medium hover:underline flex items-center gap-1"
           >
             UT Degree Plans <ArrowUpRightIcon size={14} />
           </a>
           <a
             href="#"
-            className="text-dap-orange text-base leading-[22px] font-medium hover:underline flex items-center gap-1"
+            className="text-dap-orange text-sm leading-5 font-medium hover:underline flex items-center gap-1"
           >
             Registration Info Sheet (RIS) <ArrowUpRightIcon size={14} />
           </a>
           <a
             href="#"
-            className="text-dap-orange text-base leading-[22px] font-medium hover:underline flex items-center gap-1"
+            className="text-dap-orange text-sm leading-5 font-medium hover:underline flex items-center gap-1"
           >
             Register for Courses <ArrowUpRightIcon size={14} />
           </a>
@@ -159,14 +155,14 @@ const Sidebar = () => {
         {/* Feedback Link */}
         <a
           href="#"
-          className="text-dap-orange text-base leading-[22px] font-medium hover:underline flex items-center gap-1"
+          className="text-dap-orange text-sm leading-5 font-medium hover:underline flex items-center gap-1"
         >
           Send us Feedback! <ArrowUpRightIcon size={14} />
         </a>
       </div>
 
       {/* Footer */}
-      <div className="px-8 pt-6 pb-4">
+      <div className="px-6 pt-6 pb-4">
         <div className="flex items-center gap-2 mb-4">
           <img src={logo} alt="Longhorn Developers" className="w-12 h-12" />
           <div className="text-sm">

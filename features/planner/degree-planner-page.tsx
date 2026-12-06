@@ -5,7 +5,7 @@ import SemesterDropdowns from "./semester-dropdowns";
 
 const MainContent = () => {
   return (
-    <VStack className="w-full">
+    <VStack className="min-w-0 flex-1 xl:w-[733px] xl:flex-none">
       <SemesterDropdowns />
     </VStack>
   );
@@ -13,7 +13,7 @@ const MainContent = () => {
 
 const DegreePlannerPage = () => {
   return (
-    <HStack fill x="between">
+    <HStack fill gap={8} className="mx-auto w-full max-w-[1060px] items-start">
       <MainContent />
       <DegreeSidePanel searchPanel={<CourseSearchPanel />} />
     </HStack>

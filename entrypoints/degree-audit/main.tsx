@@ -42,13 +42,13 @@ const MainContent = () => {
       className={cn(
         "w-full min-w-0 h-screen overflow-hidden transition-[margin-left] duration-300 ease-out",
         {
-          "ml-[404px]": sidebarIsOpen,
+          "ml-[301px]": sidebarIsOpen,
           "ml-0": !sidebarIsOpen,
         },
       )}
       style={
         {
-          "--sidebar-width": sidebarIsOpen ? "404px" : "0px",
+          "--sidebar-width": sidebarIsOpen ? "301px" : "0px",
         } as React.CSSProperties
       }
     >

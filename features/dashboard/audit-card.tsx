@@ -112,7 +112,7 @@ const DegreeAuditCard: React.FC<DegreeAuditCardProps> = ({
     <div>
       <div
         ref={cardRef}
-        className={`relative rounded-[8px] px-4 py-[12px] w-full transition-all duration-200 cursor-pointer ${
+        className={`relative rounded-[6px] px-3 py-2.5 w-full transition-all duration-200 cursor-pointer ${
           isSelected
             ? "bg-dap-orange border border-dap-orange"
             : "bg-surface border border-dap-border"
@@ -145,7 +145,7 @@ const DegreeAuditCard: React.FC<DegreeAuditCardProps> = ({
             />
           ) : (
             <div
-              className={`min-w-0 flex-1 truncate font-bold text-[18px] leading-tight ${
+              className={`min-w-0 flex-1 truncate font-bold text-sm leading-tight ${
                 isSelected ? "text-white" : "text-dap-orange"
               }`}
               onDoubleClick={(e) => {
@@ -160,12 +160,12 @@ const DegreeAuditCard: React.FC<DegreeAuditCardProps> = ({
           <div className="flex items-center gap-2">
             {/* Percentage Badge */}
             <div
-              className={`rounded-[8px] px-3 py-2 flex items-center justify-center ${
+              className={`rounded-[4px] px-2 py-1 flex items-center justify-center ${
                 isSelected ? "bg-background" : "bg-dap-orange"
               }`}
             >
               <span
-                className={`text-base font-bold leading-tight ${
+                className={`text-xs font-bold leading-tight ${
                   isSelected ? "text-dap-orange" : "text-white"
                 }`}
               >
