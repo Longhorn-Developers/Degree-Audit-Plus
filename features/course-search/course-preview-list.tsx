@@ -1,20 +1,40 @@
 import Button from "@/components/ui/button";
+import SelectDropdown from "@/components/ui/select-dropdown";
 import type { CatalogCourse } from "@/domain/catalog";
 import {
   getCurrentSemester,
   nextSemester,
   semesterToCcyys,
+  type StringSemester,
 } from "@/domain/course";
+import { moveCourseToSemester } from "@/features/audit/audit-mutations";
 import { useAuditContext } from "@/features/audit/audit-provider";
+import { getAuditData, saveAuditData } from "@/features/audit/audit-storage";
 import { mapCatalogCourseToPreview } from "@/features/catalog/catalog-course-mappers";
 import { sendRuntimeMessage, type CoursePreview } from "@/lib/browser/messages";
 import { capPercentage, cn } from "@/lib/utils";
-import { CheckIcon, InfoIcon } from "@phosphor-icons/react";
+import {
+  CalendarDotsIcon,
+  CheckIcon,
+  InfoIcon,
+  PlusIcon,
+} from "@phosphor-icons/react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import CourseCard from "./course-card";
 import { getErrorMessage } from "./error-messages";
 
-const PREVIEW_TERM = semesterToCcyys(nextSemester(getCurrentSemester()));
+const PREVIEW_SEMESTER = nextSemester(getCurrentSemester());
+const PREVIEW_TERM = semesterToCcyys(PREVIEW_SEMESTER);
+
+function upcomingSemesters(): StringSemester[] {
+  const semesters = [PREVIEW_SEMESTER];
+  while (semesters.length < 13) {
+    semesters.push(nextSemester(semesters[semesters.length - 1]));
+  }
+  return semesters;
+}
+
+const SEMESTERS = upcomingSemesters();
 
 function normalize(text: string): string {
   return text.replace(/\s+/g, " ").trim().toUpperCase();
@@ -22,6 +42,24 @@ function normalize(text: string): string {
 
 function courseKey(code: string, title: string): string {
   return `${normalize(code)}|${normalize(title)}`;
+}
+
+async function moveAddedCourse(
+  auditId: string,
+  code: string,
+  semester: StringSemester,
+): Promise<void> {
+  const audit = await getAuditData(auditId);
+  if (!audit) return;
+  const course = Object.values(audit.courses).find(
+    (course) =>
+      course.status === "Planned" &&
+      course.semester === PREVIEW_SEMESTER &&
+      normalize(course.code) === normalize(code),
+  );
+  if (!course) return;
+  const moved = moveCourseToSemester(audit, course.id, semester);
+  if (moved) await saveAuditData(auditId, moved);
 }
 
 function findCoursesInAudit(
@@ -52,7 +90,7 @@ type Preview =
       auditId: string;
       courseId: number;
     }
-  | { status: "added" }
+  | { status: "added"; semester: StringSemester }
   | { status: "taken" }
   | { status: "error"; error: string };
 
@@ -68,6 +106,7 @@ export default function CoursePreviewList({
   const { currentAuditId, setCurrentAuditId, courseMap } = useAuditContext();
   const [selectedId, setSelectedId] = useState<number | null>(null);
   const [preview, setPreview] = useState<Preview>({ status: "idle" });
+  const [semester, setSemester] = useState<StringSemester>(PREVIEW_SEMESTER);
   const inAuditIds = useMemo(
     () =>
       findCoursesInAudit(
@@ -152,6 +191,8 @@ export default function CoursePreviewList({
     if (isAdding.current) return;
     isAdding.current = true;
     const request = latest.current;
+    const addedTo = semester;
+    const course = courses.find(({ uniqueId }) => uniqueId === courseId);
     setPreview({ status: "adding", result, auditId, courseId });
 
     // the audit the preview was made on, even if another one is open now
@@ -164,6 +205,15 @@ export default function CoursePreviewList({
     }));
     isAdding.current = false;
     if (response?.success) {
+      if (course && addedTo !== PREVIEW_SEMESTER) {
+        await moveAddedCourse(
+          response.auditId,
+          `${course.department} ${course.number}`,
+          addedTo,
+        ).catch((error: unknown) =>
+          console.error("Failed to move added course:", error),
+        );
+      }
       acceptedAuditId.current = response.auditId;
       setCurrentAuditId(response.auditId);
     }
@@ -172,7 +222,7 @@ export default function CoursePreviewList({
     shownCourse.current = null;
     setPreview(
       response?.success
-        ? { status: "added" }
+        ? { status: "added", semester: addedTo }
         : { status: "error", error: getErrorMessage(response?.error) },
     );
   };
@@ -199,6 +249,18 @@ export default function CoursePreviewList({
       </div>
       <PreviewResult
         preview={preview}
+        semesterPicker={
+          <SelectDropdown
+            icon={<CalendarDotsIcon size={28} />}
+            placeholder="Semester"
+            options={SEMESTERS}
+            value={semester}
+            onChange={(value) => {
+              if (value) setSemester(value as StringSemester);
+            }}
+            disabled={preview.status === "adding"}
+          />
+        }
         onAccept={(result, auditId, courseId) =>
           void acceptPreview(result, auditId, courseId)
         }
@@ -223,9 +285,11 @@ function InfoBox({ children }: { children: React.ReactNode }) {
 
 function PreviewResult({
   preview,
+  semesterPicker,
   onAccept,
 }: {
   preview: Preview;
+  semesterPicker: React.ReactNode;
   onAccept: (result: CoursePreview, auditId: string, courseId: number) => void;
 }) {
   if (preview.status === "idle") return null;
@@ -251,7 +315,7 @@ function PreviewResult({
   if (preview.status === "added") {
     return (
       <p className="mt-4 text-sm text-text">
-        Added to your plan. Your audit now includes it.
+        Added to {preview.semester}. Your audit now includes it.
       </p>
     );
   }
@@ -303,6 +367,7 @@ function PreviewResult({
           this course.
         </p>
       )}
+      <div className="pt-2">{semesterPicker}</div>
       <Button
         type="button"
         fill="solid"
@@ -312,7 +377,8 @@ function PreviewResult({
         }
         className="mt-2 w-full h-10 bg-dap-plan-green hover:bg-dap-plan-green-hover text-white border-none rounded-md font-semibold disabled:opacity-50 disabled:cursor-not-allowed"
       >
-        {adding ? "Adding..." : "Add to plan"}
+        {!adding && <PlusIcon size={20} />}
+        {adding ? "Adding..." : "Add Course"}
       </Button>
     </div>
   );
