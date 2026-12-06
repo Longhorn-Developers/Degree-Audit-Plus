@@ -6,6 +6,7 @@ import {
   removePlannedCourse,
   wipePlannedCourses,
 } from "../../features/audit/audit-mutations";
+import { isDeletableCourse } from "../../domain/course";
 
 function createAudit(): CachedAuditData {
   return {
@@ -39,6 +40,13 @@ const plannedCourse = {
 };
 
 describe("audit mutations", () => {
+  test("allows future-marked planner courses to be moved or removed", () => {
+    expect(isDeletableCourse({ status: "Planned", future: true })).toBe(true);
+    expect(isDeletableCourse({ status: "Completed", future: true })).toBe(
+      false,
+    );
+  });
+
   test("adds a planned course without mutating the source audit", () => {
     const source = createAudit();
     const result = addPlannedCourse(
