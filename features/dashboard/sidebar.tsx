@@ -56,7 +56,7 @@ const Sidebar = () => {
       className={cn(
         "py-5 h-full min-h-screen flex flex-col fixed left-0 top-0 z-20 bg-background border-r border-dap-border whitespace-nowrap overflow-hidden transition-[width] duration-300 ease-out",
         {
-          "w-[301px]": sidebarIsOpen,
+          "w-[325px]": sidebarIsOpen,
           "w-0 pointer-events-none": !sidebarIsOpen,
         },
       )}
@@ -64,7 +64,7 @@ const Sidebar = () => {
       {...(!sidebarIsOpen ? { inert: true } : {})}
     >
       {/* Header */}
-      <div className="px-6 pb-4 flex items-center justify-between gap-3 w-full">
+      <div className="px-8 pb-4 flex items-center justify-between gap-3 w-full">
         <div className="flex items-center gap-2">
           <img src={logo} alt="DAP Logo" className="w-7 h-7" />
           <span className="text-dap-orange font-semibold text-lg">
@@ -80,7 +80,7 @@ const Sidebar = () => {
       </div>
 
       {/* Scrollable Content */}
-      <div className="flex-1 overflow-y-auto px-6">
+      <div className="flex-1 overflow-y-auto px-8">
         {/* MY AUDITS Section */}
         <div className="flex items-center justify-between">
           <span className="text-base font-bold tracking-[-0.16px]">
@@ -162,7 +162,7 @@ const Sidebar = () => {
       </div>
 
       {/* Footer */}
-      <div className="px-6 pt-6 pb-4">
+      <div className="px-8 pt-6 pb-4">
         <div className="flex items-center gap-2 mb-4">
           <img src={logo} alt="Longhorn Developers" className="w-12 h-12" />
           <div className="text-sm">

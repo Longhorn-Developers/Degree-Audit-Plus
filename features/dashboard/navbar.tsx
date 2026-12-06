@@ -4,7 +4,12 @@ import { usePreferences } from "@/features/preferences/preferences-provider";
 import { useAuditContext } from "@/features/audit/audit-provider";
 import { getAuditDisplayName } from "@/domain/audit";
 import { cn } from "@/lib/utils";
-import { ExportIcon, PencilIcon, SidebarIcon } from "@phosphor-icons/react";
+import {
+  ExportIcon,
+  GearIcon,
+  PencilIcon,
+  SidebarIcon,
+} from "@phosphor-icons/react";
 
 const MAJOR_TAG_STYLES = [
   "bg-[#18a770] text-[#f3fff8]",
@@ -34,7 +39,7 @@ const Navbar = () => {
       gap={8}
       x="between"
       y="middle"
-      className="sticky top-0 z-10 bg-background border-b border-gray-200 px-10 pt-4 pb-5"
+      className="sticky top-0 z-10 bg-background border-b border-gray-200 px-8 pt-4 pb-5"
     >
       {!sidebarIsOpen && (
         <button
@@ -115,16 +120,25 @@ const Navbar = () => {
             Planner View
           </span>
         </HStack>
-        <IconButton
-          icon={<PencilIcon className="w-5 h-5" />}
-          label="Edit Audit"
-          className="h-10 rounded-[5px] px-[18px] bg-dap-orange gap-1.5 text-sm font-bold"
-        />
+        {viewMode === "audit" && (
+          <IconButton
+            icon={<PencilIcon className="w-5 h-5" />}
+            label="Edit Audit"
+            className="h-10 rounded-[5px] px-[18px] bg-dap-orange gap-1.5 text-sm font-bold"
+          />
+        )}
         <IconButton
           icon={<ExportIcon className="w-5 h-5" />}
           label="Share"
           className="h-10 rounded-[5px] px-[18px] bg-dap-orange gap-1.5 text-sm font-bold"
         />
+        {viewMode === "planner" && (
+          <IconButton
+            icon={<GearIcon className="w-5 h-5" />}
+            label="Settings"
+            className="h-10 rounded-[5px] px-[18px] bg-dap-orange gap-1.5 text-sm font-bold"
+          />
+        )}
       </HStack>
     </HStack>
   );

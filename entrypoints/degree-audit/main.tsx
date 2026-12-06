@@ -42,20 +42,20 @@ const MainContent = () => {
       className={cn(
         "w-full min-w-0 h-screen overflow-hidden transition-[margin-left] duration-300 ease-out",
         {
-          "ml-[301px]": sidebarIsOpen,
+          "ml-[325px]": sidebarIsOpen,
           "ml-0": !sidebarIsOpen,
         },
       )}
       style={
         {
-          "--sidebar-width": sidebarIsOpen ? "301px" : "0px",
+          "--sidebar-width": sidebarIsOpen ? "325px" : "0px",
         } as React.CSSProperties
       }
     >
       <Navbar />
       <VStack
         x="center"
-        className="px-10 mx-auto mb-[30px] w-full flex-1 overflow-y-auto"
+        className="px-8 mx-auto mb-[30px] w-full flex-1 overflow-y-auto"
       >
         {viewMode === "audit" ? <DegreeAuditPage /> : <DegreePlannerPage />}
       </VStack>

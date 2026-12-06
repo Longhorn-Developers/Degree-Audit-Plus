@@ -42,7 +42,7 @@ export default function DeleteCourseZone({
       role="status"
       aria-hidden={hidden}
       className={cn(
-        "fixed right-0 bottom-0 left-[var(--sidebar-width,0px)] z-10 h-14 overflow-hidden transition-[left] duration-300 ease-out",
+        "fixed right-0 bottom-0 left-[var(--sidebar-width,0px)] z-10 h-20 overflow-hidden transition-[left] duration-300 ease-out",
         hidden && "pointer-events-none",
       )}
     >

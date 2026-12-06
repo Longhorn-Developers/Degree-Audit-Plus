@@ -285,7 +285,7 @@ const SemesterDropdowns = () => {
               >
                 {year}
               </h2>
-              <Grid className="w-full" maxCols={2} xGap={6} yGap={6}>
+              <Grid className="w-full" maxCols={2} xGap={9} yGap={8}>
                 {semesters.map(([semester, courses]) => (
                   <SemesterCard
                     key={semester}

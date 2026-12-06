@@ -39,7 +39,7 @@ export default function DegreeSidePanel({
     >
       <DegreeCompletionDonut size={compactRail ? 220 : 280} />
       <div
-        className={`w-full ${compactRail ? "mt-4" : "mt-10"} rounded-lg border border-gray-200 bg-background p-4 transition-[border-color,background-color,box-shadow] duration-700 has-[[data-highlighted]]:border-dap-orange has-[[data-highlighted]]:ring-1 has-[[data-highlighted]]:ring-dap-orange has-[[data-highlighted]]:bg-dap-orange/5`}
+        className={`w-full ${compactRail ? "mt-4" : "mt-10"} rounded-lg border border-gray-200 bg-background p-5 transition-[border-color,background-color,box-shadow] duration-700 has-[[data-highlighted]]:border-dap-orange has-[[data-highlighted]]:ring-1 has-[[data-highlighted]]:ring-dap-orange has-[[data-highlighted]]:bg-dap-orange/5`}
       >
         {searchPanel}
       </div>
