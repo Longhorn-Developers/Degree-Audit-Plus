@@ -291,7 +291,10 @@ const SemesterDropdowns = () => {
                     key={semester}
                     semester={semester as StringSemester}
                     courses={courses}
-                    isDragging={!!activeDragId}
+                    isDragging={
+                      !!activeDragId &&
+                      courseMap[activeDragId]?.semester === semester
+                    }
                     onDeleteCourse={
                       deleteState.status === "deleting"
                         ? undefined
