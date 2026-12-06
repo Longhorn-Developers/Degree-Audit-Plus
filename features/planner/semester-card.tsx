@@ -73,11 +73,6 @@ const SemesterCardVisual = forwardRef<
                     draggable={isDeletableCourse(course)}
                     courseId={course.id}
                     className="w-full"
-                    onRemove={
-                      onDeleteCourse && isDeletableCourse(course)
-                        ? () => onDeleteCourse(course.id)
-                        : undefined
-                    }
                   />
                 ))
             ) : (

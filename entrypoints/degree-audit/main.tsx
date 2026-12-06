@@ -5,7 +5,6 @@ import React from "react";
 import ReactDOM from "react-dom/client";
 import { HStack, VStack } from "@/components/ui/stack";
 import DegreeAuditPage from "@/features/dashboard/degree-audit-page";
-import CourseSearchContextProvider from "@/features/course-search/course-search-provider";
 import DegreePlannerPage from "@/features/planner/degree-planner-page";
 import AuditContextProvider from "@/features/audit/audit-provider";
 import {
@@ -21,12 +20,10 @@ const App = () => {
     <PreferencesProvider>
       <div className="min-h-screen bg-background text-text">
         <AuditContextProvider>
-          <CourseSearchContextProvider>
-            <HStack fill className="w-screen" gap={0}>
-              <Sidebar />
-              <MainContent />
-            </HStack>
-          </CourseSearchContextProvider>
+          <HStack fill className="w-screen" gap={0}>
+            <Sidebar />
+            <MainContent />
+          </HStack>
         </AuditContextProvider>
       </div>
     </PreferencesProvider>

@@ -1,5 +1,4 @@
 import Button from "@/components/ui/button";
-import Modal from "@/components/ui/modal";
 import { Grid } from "@/components/ui/stack";
 import { useAuditContext } from "@/features/audit/audit-provider";
 import {
@@ -15,7 +14,6 @@ import {
   DragOverlay,
   pointerWithin,
 } from "@dnd-kit/core";
-import { getErrorMessage } from "@/features/course-search/error-messages";
 import { cn } from "@/lib/utils";
 import { CaretDownIcon, PlusIcon } from "@phosphor-icons/react";
 import { useEffect, useMemo, useState } from "react";
@@ -37,7 +35,7 @@ function academicYearForSemester(semester: StringSemester) {
 }
 
 const SemesterDropdowns = () => {
-  const { courseMap, semesters, moveCourseToNewSemester, deletePlannedCourse } =
+  const { courseMap, semesters, moveCourseToNewSemester, removePlannedCourse } =
     useAuditContext();
   const [extraEmptySemesters, setExtraEmptySemesters] = useState<
     StringSemester[]
@@ -49,9 +47,7 @@ const SemesterDropdowns = () => {
     status: "idle",
   });
   const [deletingId, setDeletingId] = useState<CourseId | null>(null);
-  const [confirmingId, setConfirmingId] = useState<CourseId | null>(null);
   const [selectedAcademicYear, setSelectedAcademicYear] = useState(ALL_YEARS);
-  const confirmingCourse = confirmingId ? courseMap[confirmingId] : undefined;
 
   useEffect(() => {
     if (deletingId && !courseMap[deletingId]) setDeletingId(null);
@@ -182,13 +178,16 @@ const SemesterDropdowns = () => {
     if (!isDeletableCourse(course) || deleteState.status === "deleting") return;
     setDeletingId(courseId);
     setDeleteState({ status: "deleting", code: course.code });
-    const result = await deletePlannedCourse(courseId);
-    if (result.ok) {
+    const deleted = await removePlannedCourse(courseId);
+    if (deleted) {
       setDeleteState({ status: "idle" });
       return;
     }
     setDeletingId(null);
-    setDeleteState({ status: "error", message: getErrorMessage(result.error) });
+    setDeleteState({
+      status: "error",
+      message: "Unable to remove this course from your planner.",
+    });
   }
 
   return (
@@ -295,11 +294,6 @@ const SemesterDropdowns = () => {
                       !!activeDragId &&
                       courseMap[activeDragId]?.semester === semester
                     }
-                    onDeleteCourse={
-                      deleteState.status === "deleting"
-                        ? undefined
-                        : setConfirmingId
-                    }
                   />
                 ))}
               </Grid>
@@ -321,35 +315,6 @@ const SemesterDropdowns = () => {
         ) : null}
       </DragOverlay>
       <DeleteCourseZone state={deleteState} />
-      <Modal
-        open={!!confirmingCourse}
-        title="Remove course?"
-        onClose={() => setConfirmingId(null)}
-        footer={
-          <>
-            <Button
-              color="black"
-              fill="outline"
-              onClick={() => setConfirmingId(null)}
-            >
-              Cancel
-            </Button>
-            <Button
-              onClick={() => {
-                setConfirmingId(null);
-                if (confirmingId) void deleteCourse(confirmingId);
-              }}
-            >
-              Remove
-            </Button>
-          </>
-        }
-      >
-        <p className="text-base text-text">
-          Remove {confirmingCourse?.code} ({confirmingCourse?.semester}) from
-          your UT planner? Your audit will rerun if it counted this course.
-        </p>
-      </Modal>
     </DndContext>
   );
 };
