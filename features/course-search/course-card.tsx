@@ -50,9 +50,9 @@ const CourseCard = forwardRef<HTMLDivElement, CourseCardProps>(
         style={
           colored
             ? {
-              backgroundColor: `color-mix(in srgb, ${color.tailwind} 10%, white)`,
-              ...style,
-            }
+                backgroundColor: `color-mix(in srgb, ${color.tailwind} 10%, white)`,
+                ...style,
+              }
             : style
         }
         aria-disabled={loading || added || undefined}
@@ -62,7 +62,7 @@ const CourseCard = forwardRef<HTMLDivElement, CourseCardProps>(
           dashed && "border-dashed",
           className,
           loading &&
-          "opacity-50 cursor-not-allowed border-dap-border hover:shadow-none hover:border-dap-border",
+            "opacity-50 cursor-not-allowed border-dap-border hover:shadow-none hover:border-dap-border",
           added && "cursor-default hover:shadow-none",
         )}
       >
@@ -78,9 +78,15 @@ const CourseCard = forwardRef<HTMLDivElement, CourseCardProps>(
           ) : null}
         </div>
         <div className="py-3 px-3 flex-1">
-          <p className={cn(
-            "font-semibold", "text-sm", colored ? "text-black" : "text-text"
-          )}>{course.name}</p>
+          <p
+            className={cn(
+              "font-semibold",
+              "text-sm",
+              colored ? "text-black" : "text-text",
+            )}
+          >
+            {course.name}
+          </p>
           <p className="text-gray-500 text-xs">{course.code}</p>
         </div>
         {type === "add" ? (
