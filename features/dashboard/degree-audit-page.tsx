@@ -1,5 +1,4 @@
-import { HStack, VStack } from "@/components/ui/stack";
-import { CourseSearchPanel } from "@/features/course-search/course-search-panel";
+import { VStack } from "@/components/ui/stack";
 import { useAuditContext } from "@/features/audit/audit-provider";
 import {
   isCreditSection,
@@ -7,13 +6,12 @@ import {
   parseGpaSummary,
 } from "@/features/audit/audit-calculations";
 import { groupAuditSections } from "./section-groups";
-import DegreeSidePanel from "./degree-side-panel";
 import { CreditHourTotalsCard, GPATotalsCard } from "./gpa-credit-cards";
 import RequirementBreakdown, {
   UnifiedDegreeCard,
 } from "./requirement-breakdown";
 
-const SidePanel = () => {
+export const AuditTotalsCards = () => {
   const { sections, currentAuditName } = useAuditContext();
 
   const gpaSection = sections.find((section) => isGpaSection(section.title));
@@ -36,28 +34,26 @@ const SidePanel = () => {
   }));
 
   return (
-    <DegreeSidePanel searchPanel={<CourseSearchPanel />}>
-      <VStack gap={4} className="w-sm mt-4">
-        {gpaRule ? (
-          <GPATotalsCard
-            degreeName={currentAuditName}
-            required={gpaRule.requiredHours}
-            counted={gpaRule.appliedHours}
-            summary={gpaSummary}
-          />
-        ) : null}
-        {creditRequirements.length > 0 ? (
-          <CreditHourTotalsCard
-            degreeName={currentAuditName}
-            requirements={creditRequirements}
-          />
-        ) : null}
-      </VStack>
-    </DegreeSidePanel>
+    <VStack gap={4} className="w-sm mt-4">
+      {gpaRule ? (
+        <GPATotalsCard
+          degreeName={currentAuditName}
+          required={gpaRule.requiredHours}
+          counted={gpaRule.appliedHours}
+          summary={gpaSummary}
+        />
+      ) : null}
+      {creditRequirements.length > 0 ? (
+        <CreditHourTotalsCard
+          degreeName={currentAuditName}
+          requirements={creditRequirements}
+        />
+      ) : null}
+    </VStack>
   );
 };
 
-const MainContent = () => {
+const DegreeAuditPage = () => {
   const { progresses, sections, currentAuditName } = useAuditContext();
   const { pre, unified, post } = groupAuditSections(sections, progresses);
 
@@ -92,15 +88,6 @@ const MainContent = () => {
         />
       ))}
     </VStack>
-  );
-};
-
-const DegreeAuditPage = () => {
-  return (
-    <HStack fill x="between" className="w-full" gap={8}>
-      <MainContent />
-      <SidePanel />
-    </HStack>
   );
 };
 

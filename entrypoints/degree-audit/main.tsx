@@ -4,7 +4,11 @@ import { cn } from "@/lib/utils";
 import React from "react";
 import ReactDOM from "react-dom/client";
 import { HStack, VStack } from "@/components/ui/stack";
-import DegreeAuditPage from "@/features/dashboard/degree-audit-page";
+import DegreeAuditPage, {
+  AuditTotalsCards,
+} from "@/features/dashboard/degree-audit-page";
+import DegreeSidePanel from "@/features/dashboard/degree-side-panel";
+import { CourseSearchPanel } from "@/features/course-search/course-search-panel";
 import CourseSearchContextProvider from "@/features/course-search/course-search-provider";
 import DegreePlannerPage from "@/features/planner/degree-planner-page";
 import AuditContextProvider from "@/features/audit/audit-provider";
@@ -57,7 +61,18 @@ const MainContent = () => {
         x="center"
         className="px-10 mx-auto mb-[30px] w-full flex-1 overflow-y-auto"
       >
-        {viewMode === "audit" ? <DegreeAuditPage /> : <DegreePlannerPage />}
+        {/* one side panel for both views so switching keeps the course search */}
+        <HStack
+          fill
+          x="between"
+          className="w-full"
+          gap={viewMode === "audit" ? 8 : 4}
+        >
+          {viewMode === "audit" ? <DegreeAuditPage /> : <DegreePlannerPage />}
+          <DegreeSidePanel searchPanel={<CourseSearchPanel />}>
+            {viewMode === "audit" && <AuditTotalsCards />}
+          </DegreeSidePanel>
+        </HStack>
       </VStack>
     </VStack>
   );
