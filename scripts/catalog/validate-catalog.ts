@@ -5,8 +5,7 @@ import type { CatalogCourse } from "../../domain/catalog";
 const defaultCatalogPath = fileURLToPath(
   new URL("../../assets/ut-courses.json", import.meta.url),
 );
-const statuses = new Set(["OPEN", "CLOSED", "WAITLISTED", "CANCELLED"]);
-const instructionModes = new Set(["Online", "In Person", "Hybrid"]);
+const seasonOrder = ["Spring", "Summer", "Fall"];
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null;
@@ -18,43 +17,53 @@ function isStringArray(value: unknown): value is string[] {
   );
 }
 
+// seasons must be known, unique and in Spring, Summer, Fall order. Empty
+// means every section in the scraped terms was cancelled
+function isSeasonList(value: unknown): boolean {
+  if (!isStringArray(value)) return false;
+  const indexes = value.map((season) => seasonOrder.indexOf(season));
+  return indexes.every(
+    (index, i) => index !== -1 && (i === 0 || index > indexes[i - 1]),
+  );
+}
+
 export function validateCatalog(
   value: unknown,
-  expectedSemester?: string,
 ): asserts value is CatalogCourse[] {
   if (!Array.isArray(value) || value.length === 0) {
     throw new Error("Catalog must contain at least one course");
   }
 
-  const uniqueIds = new Set<number>();
+  const ids = new Set<string>();
   value.forEach((course, index) => {
     if (!isRecord(course)) throw new Error(`Course ${index} is not an object`);
 
     const requiredStrings = [
+      "id",
       "fullName",
       "courseName",
       "department",
       "number",
-      "url",
     ] as const;
-    if (requiredStrings.some((field) => typeof course[field] !== "string")) {
+    if (
+      requiredStrings.some(
+        (field) => typeof course[field] !== "string" || course[field] === "",
+      )
+    ) {
       throw new Error(`Course ${index} has an invalid required string field`);
     }
     if (
-      typeof course.uniqueId !== "number" ||
-      course.uniqueId <= 0 ||
-      uniqueIds.has(course.uniqueId)
+      course.id !==
+        `${course.department}|${course.number}|${course.courseName}` ||
+      ids.has(course.id as string)
     ) {
-      throw new Error(`Course ${index} has an invalid or duplicate uniqueId`);
+      throw new Error(`Course ${index} has an invalid or duplicate id`);
     }
-    uniqueIds.add(course.uniqueId);
+    ids.add(course.id as string);
 
     if (
       typeof course.creditHours !== "number" ||
-      typeof course.isReserved !== "boolean" ||
       typeof course.scrapedAt !== "number" ||
-      !statuses.has(String(course.status)) ||
-      !instructionModes.has(String(course.instructionMode)) ||
       !isStringArray(course.flags) ||
       !isStringArray(course.core) ||
       !isStringArray(course.description) ||
@@ -62,27 +71,13 @@ export function validateCatalog(
       !course.instructors.every(
         (instructor) =>
           isRecord(instructor) && typeof instructor.fullName === "string",
-      ) ||
-      !Array.isArray(course.schedule) ||
-      !course.schedule.every(
-        (meeting) =>
-          isRecord(meeting) &&
-          typeof meeting.days === "string" &&
-          typeof meeting.hours === "string" &&
-          typeof meeting.location === "string",
       )
     ) {
       throw new Error(`Course ${index} has an invalid catalog shape`);
     }
 
-    if (
-      !isRecord(course.semester) ||
-      typeof course.semester.year !== "number" ||
-      typeof course.semester.season !== "string" ||
-      typeof course.semester.code !== "string" ||
-      (expectedSemester && course.semester.code !== expectedSemester)
-    ) {
-      throw new Error(`Course ${index} has invalid semester data`);
+    if (!isSeasonList(course.seasons)) {
+      throw new Error(`Course ${index} has invalid seasons`);
     }
   });
 }

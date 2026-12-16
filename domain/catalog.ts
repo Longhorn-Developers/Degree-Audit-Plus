@@ -22,7 +22,8 @@ export interface CatalogCourseScheduleEntry {
   location: string;
 }
 
-export interface CatalogCourse {
+// One section of a course in one term, as scraped from UT's course schedule
+export interface ScrapedCatalogCourse {
   uniqueId: number;
   fullName: string;
   courseName: string;
@@ -39,10 +40,27 @@ export interface CatalogCourse {
   url: string;
   registerURL?: string;
   description: string[];
-  semester: CatalogSemester;
+  semester?: CatalogSemester;
   scrapedAt: number;
 }
 
-export type ScrapedCatalogCourse = Omit<CatalogCourse, "semester"> & {
-  semester?: CatalogSemester;
-};
+// One course (same department, number and name) merged across every
+// scraped term and section
+export interface CatalogCourse {
+  // "C S|314|DATA STRUCTURES", unique across the whole catalog
+  id: string;
+  fullName: string;
+  courseName: string;
+  department: string;
+  number: string;
+  creditHours: number;
+  instructors: CatalogInstructor[];
+  flags: string[];
+  core: string[];
+  description: string[];
+  // seasons this course was offered in during the scraped terms, in
+  // Spring, Summer, Fall order with no repeats. Empty if every section was
+  // cancelled
+  seasons: SemesterSeason[];
+  scrapedAt: number;
+}

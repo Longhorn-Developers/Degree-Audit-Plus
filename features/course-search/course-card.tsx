@@ -5,6 +5,7 @@ import {
   CircleNotchIcon,
   DotsSixVerticalIcon,
   PlusCircleIcon,
+  WarningIcon,
   XIcon,
 } from "@phosphor-icons/react";
 import { forwardRef } from "react";
@@ -22,6 +23,8 @@ interface CourseCardProps extends React.HTMLAttributes<HTMLDivElement> {
   type?: "add";
   loading?: boolean;
   added?: boolean;
+  // short text shown under the code, full text on hover
+  warning?: { short: string; full: string } | null;
   onRemove?: () => void;
 }
 
@@ -36,6 +39,7 @@ const CourseCard = forwardRef<HTMLDivElement, CourseCardProps>(
       type,
       loading,
       added,
+      warning,
       onRemove,
       style,
       ...props
@@ -88,6 +92,16 @@ const CourseCard = forwardRef<HTMLDivElement, CourseCardProps>(
             {course.name}
           </p>
           <p className="text-gray-500 text-xs">{course.code}</p>
+          {warning ? (
+            <p
+              title={warning.full}
+              className="mt-1 flex items-center gap-1 text-xs font-medium text-amber-600"
+            >
+              <WarningIcon size={14} weight="bold" className="shrink-0" />
+              <span aria-hidden>{warning.short}</span>
+              <span className="sr-only">{warning.full}</span>
+            </p>
+          ) : null}
         </div>
         {type === "add" ? (
           <div className="flex items-center justify-center px-3">

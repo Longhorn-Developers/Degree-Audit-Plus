@@ -3,6 +3,8 @@ import {
   getCurrentSemester,
   type CourseCode,
   type PlannedCourseOutline,
+  type SemesterSeason,
+  type StringSemester,
 } from "@/domain/course";
 import { DEPARTMENT_MAP } from "./department-map";
 
@@ -129,29 +131,83 @@ export function dedupeCatalogCoursesByCode(
   });
 }
 
-export function dedupeCatalogCoursesByCodeAndTitle(
-  courses: CatalogCourse[],
-): CatalogCourse[] {
-  const coursesById = new Map<string, CatalogCourse>();
-  for (const course of courses) {
-    const courseId = `${course.department} ${course.number} ${course.courseName}`;
-    const existing = coursesById.get(courseId);
-    if (!existing) {
-      coursesById.set(courseId, {
-        ...course,
-        instructors: [...course.instructors],
-      });
-      continue;
-    }
+// true when the semester's season is one the course was offered in
+export function isOfferedIn(
+  seasons: SemesterSeason[],
+  semester: StringSemester,
+): boolean {
+  const season = semester.split(" ")[0] as SemesterSeason;
+  return seasons.includes(season);
+}
 
-    for (const instructor of course.instructors) {
-      const isListed = existing.instructors.some(
-        ({ fullName }) => fullName === instructor.fullName,
-      );
-      if (!isListed) existing.instructors.push(instructor);
-    }
+const SEASON_ORDER: SemesterSeason[] = ["Spring", "Summer", "Fall"];
+
+// "Spring", "Spring and Fall", "Spring, Summer and Fall"
+function listSeasons(seasons: SemesterSeason[]): string {
+  if (seasons.length <= 1) return seasons.join("");
+  return `${seasons.slice(0, -1).join(", ")} and ${seasons.at(-1)}`;
+}
+
+export interface SeasonWarning {
+  // fits on a course card
+  short: string;
+  // the whole explanation
+  full: string;
+}
+
+// null when the course was offered in the semester's season
+export function getSeasonWarning(
+  seasons: SemesterSeason[],
+  semester: StringSemester,
+): SeasonWarning | null {
+  if (isOfferedIn(seasons, semester)) return null;
+  const maybe = `may not be offered in ${semester}.`;
+  if (seasons.length === 0) {
+    return {
+      short: "Not offered recently",
+      full: `Not offered recently, ${maybe}`,
+    };
   }
-  return [...coursesById.values()];
+  const offered = listSeasons(seasons);
+  return {
+    short: `Offered in ${offered} only`,
+    full: `Previously only offered in ${offered}, ${maybe}`,
+  };
+}
+
+const normalizeName = (name: string) =>
+  name
+    .replace(/\s*-WB$/i, "")
+    .replace(/\s+/g, " ")
+    .trim()
+    .toUpperCase();
+
+const compactCode = (code: string) => code.replace(/\s+/g, "").toUpperCase();
+
+// true when the catalog course has this code, ignoring spaces and case
+export function isSameCourseCode(
+  course: Pick<CatalogCourse, "department" | "number">,
+  code: string,
+): boolean {
+  return (
+    compactCode(`${course.department}${course.number}`) === compactCode(code)
+  );
+}
+
+// Seasons for a planned course from the catalog courses with its code. The
+// audit can spell names differently from the course schedule, so when no name
+// matches, every course with the code counts. null when the code is unknown
+export function pickCourseSeasons(
+  catalogCourses: Pick<CatalogCourse, "courseName" | "seasons">[],
+  name: string,
+): SemesterSeason[] | null {
+  if (catalogCourses.length === 0) return null;
+  const match = catalogCourses.find(
+    (course) => normalizeName(course.courseName) === normalizeName(name),
+  );
+  if (match) return match.seasons;
+  const seasons = new Set(catalogCourses.flatMap((course) => course.seasons));
+  return SEASON_ORDER.filter((season) => seasons.has(season));
 }
 
 export function catalogCourseToPlannedCourse(

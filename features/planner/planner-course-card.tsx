@@ -3,6 +3,7 @@ import { cn } from "@/lib/utils";
 import { useDraggable } from "@dnd-kit/core";
 import CourseCard from "@/features/course-search/course-card";
 import { useAuditContext } from "@/features/audit/audit-provider";
+import { useSeasonWarning } from "@/features/course-search/use-season-warning";
 
 interface PlannerCourseCardProps {
   courseId: CourseId;
@@ -19,6 +20,7 @@ function DraggablePlannerCourseCard({
 }: PlannerCourseCardProps) {
   const { getCourseById } = useAuditContext();
   const course = getCourseById(courseId);
+  const warning = useSeasonWarning(course);
   const { isDragging, attributes, listeners, setNodeRef } = useDraggable({
     id: courseId,
   });
@@ -31,6 +33,7 @@ function DraggablePlannerCourseCard({
       course={course}
       showDots
       dashed
+      warning={warning}
       onRemove={onRemove}
       className={cn(
         isDragging ? "opacity-50" : "opacity-100",
@@ -48,10 +51,12 @@ function ResolvedPlannerCourseCard({
 }: PlannerCourseCardProps) {
   const { getCourseById } = useAuditContext();
   const course = getCourseById(courseId);
+  const warning = useSeasonWarning(course);
 
   return (
     <CourseCard
       course={course}
+      warning={warning}
       colored={!isDeletableCourse(course) && !course?.future}
       className={className}
       showDots={showDots}
