@@ -23,7 +23,6 @@ interface CourseCardProps extends React.HTMLAttributes<HTMLDivElement> {
   type?: "add";
   loading?: boolean;
   added?: boolean;
-  // short text shown under the code, full text on hover
   warning?: { short: string; full: string } | null;
   onRemove?: () => void;
 }

@@ -25,8 +25,6 @@ export function termSeason(term: string): SemesterSeason {
   return season;
 }
 
-// The newest term and the two before it, newest first:
-// 20272 -> 20272, 20269, 20266
 export function termWindow(newestTerm: string, count = 3): string[] {
   termSeason(newestTerm);
   const terms = [newestTerm];
@@ -47,21 +45,16 @@ export function rawTermPath(term: string, directory = rawCatalogDirectory) {
 
 const clean = (text: string) => text.replace(/\s+/g, " ").trim();
 
-// Summer numbers start with the session: f (first term), s (second),
-// w (whole) or n (nine week), so "f312" is the same course as "312"
 export function cleanCourseNumber(number: string) {
   return clean(number).replace(/^[fsnw](?=\d)/, "");
 }
 
-// Drops the summer session, as in "(First term)", and "-WB", which marks a
-// web-based section, so these match the same course in other terms
 export function cleanCourseName(courseName: string) {
   return clean(courseName)
     .replace(/\s*\([^)]*\bterm\)$/i, "")
     .replace(/\s*-WB$/, "");
 }
 
-// Sections of the same course share this key across terms
 export function catalogCourseKey(course: {
   department: string;
   number: string;
@@ -82,9 +75,6 @@ function pushUnique(target: string[], items: string[]) {
 
 const collator = new Intl.Collator("en", { numeric: true });
 
-// Merges one or more scraped terms into one record per course. Cancelled
-// sections don't count toward seasons, so a course that was only ever
-// cancelled is kept with no seasons and stays searchable
 export function mergeCatalogTerms(
   terms: { term: string; courses: ScrapedCatalogCourse[] }[],
 ): CatalogCourse[] {
@@ -117,7 +107,6 @@ export function mergeCatalogTerms(
         merged.set(key, course);
       }
 
-      // terms are walked newest first, so the first value found wins
       if (!Number.isFinite(course.creditHours)) {
         course.creditHours = section.creditHours;
       }
@@ -164,8 +153,6 @@ export async function writeJsonAtomically(path: string, value: unknown) {
   await rename(temporaryPath, path);
 }
 
-// Reads the raw files for the given terms, merges them, validates the result
-// and writes it to outputPath
 export async function mergeCatalogFiles(options: {
   terms: string[];
   rawDirectory?: string;

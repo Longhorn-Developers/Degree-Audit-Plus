@@ -62,7 +62,6 @@ describe("catalog refresh", () => {
       0,
     );
 
-    // 314H has two sections, 105A has one open and one cancelled
     const detailRequests = requests.filter(
       ({ url }) => !url.includes("/results/"),
     );
@@ -218,7 +217,6 @@ describe("catalog refresh", () => {
         "C S|314H|DATA STRUCTURES: HONORS",
       ]);
       expect(courses[0].seasons).toEqual(["Spring", "Summer", "Fall"]);
-      // results for each level and term, but descriptions only once per course
       expect(
         requests.filter(({ url }) => !url.includes("/results/")),
       ).toHaveLength(2);
@@ -255,7 +253,6 @@ describe("catalog refresh", () => {
         skipExisting: true,
       });
 
-      // only 20252 is scraped again, with descriptions from the saved terms
       expect(requests.every(({ url }) => url.includes("/20252/"))).toBe(true);
       expect(
         requests.filter(({ url }) => !url.includes("/results/")),

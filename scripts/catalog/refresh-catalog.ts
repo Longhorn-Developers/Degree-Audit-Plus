@@ -94,7 +94,6 @@ export async function fetchAndScrapeCourses(
       document.querySelector<HTMLAnchorElement>("#next_nav_link")?.href ?? null;
   }
 
-  // one description fetch per course, reused across sections and terms
   for (const course of courses) {
     if (course.status === "CANCELLED") continue;
 
@@ -113,7 +112,6 @@ export async function fetchAndScrapeCourses(
       );
       descriptions.set(key, course.description);
     } catch (error) {
-      // a failed fetch isn't cached, so the next section tries again
       if (error instanceof NotLoggedInError) throw error;
       course.description = [];
     }
@@ -131,8 +129,6 @@ interface ScrapeOptions {
   cookie?: string;
 }
 
-// Scrapes every department for one term and writes the raw sections to
-// rawDirectory/<term>.json
 export async function scrapeTerm(
   options: ScrapeOptions & {
     semester: string;
@@ -186,8 +182,6 @@ async function readRawTerm(path: string) {
   }
 }
 
-// Scrapes the newest term and the two before it, then merges them into
-// outputPath. With skipExisting, terms that already have a raw file are reused
 export async function refreshCatalog(
   options: ScrapeOptions & {
     newestTerm: string;
@@ -199,7 +193,6 @@ export async function refreshCatalog(
   const terms = termWindow(options.newestTerm);
   const descriptions = new Map<string, string[]>();
 
-  // newest first, so newer descriptions are the ones reused
   for (const term of terms) {
     const path = rawTermPath(term, options.rawDirectory);
     const existing = options.skipExisting ? await readRawTerm(path) : null;

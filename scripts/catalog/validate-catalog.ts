@@ -17,8 +17,6 @@ function isStringArray(value: unknown): value is string[] {
   );
 }
 
-// seasons must be known, unique and in Spring, Summer, Fall order. Empty
-// means every section in the scraped terms was cancelled
 function isSeasonList(value: unknown): boolean {
   if (!isStringArray(value)) return false;
   const indexes = value.map((season) => seasonOrder.indexOf(season));

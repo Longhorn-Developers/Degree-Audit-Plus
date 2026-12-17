@@ -23,8 +23,6 @@ export class UTDatabase extends Dexie {
       courses:
         "uniqueId, [department+number], fullName, courseName, department, number, creditHours, status, isReserved, instructionMode, *flags, *core, url, scrapedAt, semester.code",
     });
-    // Dexie can't change a primary key, so drop the old table and key the
-    // merged courses by id in a new one. seedDatabase refills it.
     this.version(4).stores({
       courses: null,
       catalogCourses:
@@ -35,14 +33,10 @@ export class UTDatabase extends Dexie {
 
 export const db = new UTDatabase();
 
-// Seasons a course was offered in over the scraped semesters, found by its
-// code ("C S 342") and name. null when the code isn't in the catalog
 export async function findCourseSeasons(
   code: string,
   name: string,
 ): Promise<SemesterSeason[] | null> {
-  // audit codes can be spaced differently ("C S  342", "CS 342"), so look up
-  // by number and compare the codes without spaces
   const { number } = parseCourseCode(code.replace(/\s+/g, " "));
   const courses = await db.catalogCourses
     .where("number")

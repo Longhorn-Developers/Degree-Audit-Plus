@@ -11,7 +11,6 @@ import {
 import { findCourseSeasons } from "@/features/catalog/catalog-db";
 import { useEffect, useState } from "react";
 
-// the catalog only changes when the page loads, so each course is looked up once
 const seasonsByCourse = new Map<string, Promise<SemesterSeason[] | null>>();
 
 function lookUpSeasons(code: string, name: string) {
@@ -27,8 +26,6 @@ function lookUpSeasons(code: string, name: string) {
   return seasons;
 }
 
-// Warns when a planned course in the current or a future semester wasn't
-// offered in that semester's season recently
 export function useSeasonWarning(
   course: Pick<Course, "code" | "name" | "semester" | "status"> | undefined,
 ): SeasonWarning | null {

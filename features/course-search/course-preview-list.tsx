@@ -88,7 +88,6 @@ type Preview =
   | { status: "idle" }
   | { status: "loading" }
   // auditId is the audit the preview was compared with, courseId the course
-  // and seasons the seasons it was offered in
   | {
       status: "done";
       result: CoursePreview;
