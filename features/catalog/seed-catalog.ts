@@ -7,7 +7,7 @@ const CURRENT_VERSION = coursesUrl;
 
 export async function seedDatabase() {
   const lastSeededVersion = localStorage.getItem(STORAGE_KEY);
-  const dbCount = await db.courses.count();
+  const dbCount = await db.catalogCourses.count();
 
   if (lastSeededVersion !== CURRENT_VERSION || dbCount === 0) {
     try {
@@ -19,8 +19,8 @@ export async function seedDatabase() {
       }
       const courses = (await response.json()) as CatalogCourse[];
 
-      await db.courses.clear();
-      await db.courses.bulkPut(courses);
+      await db.catalogCourses.clear();
+      await db.catalogCourses.bulkPut(courses);
       localStorage.setItem(STORAGE_KEY, CURRENT_VERSION);
     } catch (error) {
       console.error("[DB] Seeding failed:", error);

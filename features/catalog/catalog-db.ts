@@ -1,15 +1,20 @@
 import Dexie from "dexie";
 import type { CatalogCourse } from "@/domain/catalog";
-import type { CoreArea } from "@/domain/course";
+import {
+  parseCourseCode,
+  type CoreArea,
+  type SemesterSeason,
+} from "@/domain/course";
 import {
   dedupeCatalogCoursesByCode,
-  dedupeCatalogCoursesByCodeAndTitle,
   filterCatalogCourses,
+  isSameCourseCode,
+  pickCourseSeasons,
 } from "./catalog-course-mappers";
 import { DEPARTMENT_MAP } from "./department-map";
 
 export class UTDatabase extends Dexie {
-  courses!: Dexie.Table<CatalogCourse, number>;
+  catalogCourses!: Dexie.Table<CatalogCourse, string>;
 
   constructor() {
     super("UTCoursesDB");
@@ -18,14 +23,34 @@ export class UTDatabase extends Dexie {
       courses:
         "uniqueId, [department+number], fullName, courseName, department, number, creditHours, status, isReserved, instructionMode, *flags, *core, url, scrapedAt, semester.code",
     });
+    this.version(4).stores({
+      courses: null,
+      catalogCourses:
+        "id, [department+number], fullName, courseName, department, number, creditHours, *flags, *core, *seasons, scrapedAt",
+    });
   }
 }
 
 export const db = new UTDatabase();
 
+export async function findCourseSeasons(
+  code: string,
+  name: string,
+): Promise<SemesterSeason[] | null> {
+  const { number } = parseCourseCode(code.replace(/\s+/g, " "));
+  const courses = await db.catalogCourses
+    .where("number")
+    .equalsIgnoreCase(number)
+    .toArray();
+  return pickCourseSeasons(
+    courses.filter((course) => isSameCourseCode(course, code)),
+    name,
+  );
+}
+
 // Accepts one allowed core area string and returns a Promise<CatalogCourse[]> of all matching courses.
 export function findCoursesByCore(core: CoreArea): Promise<CatalogCourse[]> {
-  return db.courses.where("core").equals(core).toArray();
+  return db.catalogCourses.where("core").equals(core).toArray();
 }
 
 // Returns up to n catalog courses that satisfy the given core requirement.
@@ -62,8 +87,8 @@ export function searchCatalogCourses(filters: {
     : [];
 
   const base = filters.core
-    ? db.courses.where("core").equals(filters.core)
-    : db.courses.toCollection();
+    ? db.catalogCourses.where("core").equals(filters.core)
+    : db.catalogCourses.toCollection();
 
   return base
     .filter((course) => {
@@ -81,6 +106,5 @@ export function searchCatalogCourses(filters: {
       return matchesDepartment && matchesDivision;
     })
     .toArray()
-    .then(dedupeCatalogCoursesByCodeAndTitle)
     .then((courses) => filterCatalogCourses(courses, filters.searchQuery));
 }

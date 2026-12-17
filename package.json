@@ -16,6 +16,7 @@
     "compile": "bun run tsc --noEmit",
     "lint": "bun run oxlint",
     "catalog:refresh": "bun run scripts/catalog/refresh-catalog.ts",
+    "catalog:merge": "bun run scripts/catalog/merge-catalog.ts",
     "catalog:validate": "bun run scripts/catalog/validate-catalog.ts",
     "catalog:departments": "bun run scripts/catalog/generate-department-map.ts",
     "test:parse-major": "bun run tests/validate-parse-major.ts",
@@ -24,6 +25,7 @@
     "test:saved-composites": "bun run tests/validate-saved-composites.ts",
     "test:scraping": "bun test tests/scraping",
     "test:catalog": "bun test tests/catalog",
+    "test:course-search": "bun test tests/course-search",
     "test:audit": "bun test tests/audit tests/audit-scraping",
     "postinstall": "bun run wxt prepare",
     "tailwind:init": "bun run tailwindcss init -p"

@@ -2,6 +2,7 @@ import { describe, expect, test } from "bun:test";
 import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { rawTermPath } from "../../scripts/catalog/merge-catalog";
 import {
   fetchAndScrapeCourses,
   refreshCatalog,
@@ -49,6 +50,87 @@ describe("catalog refresh", () => {
     expect(courses).toHaveLength(4);
     expect(courses[0].description.length).toBeGreaterThan(0);
     expect(courses.at(-1)?.status).toBe("CANCELLED");
+  });
+
+  test("fetches each course's description once, not once per section", async () => {
+    const requests: CatalogRequest[] = [];
+    const courses = await fetchAndScrapeCourses(
+      "20259",
+      "C S",
+      "U",
+      await catalogFetch(undefined, requests),
+      0,
+    );
+
+    const detailRequests = requests.filter(
+      ({ url }) => !url.includes("/results/"),
+    );
+    expect(detailRequests).toHaveLength(2);
+    expect(courses[1].description).toEqual(courses[0].description);
+  });
+
+  test("reuses descriptions fetched earlier in the run", async () => {
+    const requests: CatalogRequest[] = [];
+    const descriptions = new Map<string, string[]>();
+    const fetchImpl = await catalogFetch(undefined, requests);
+    await fetchAndScrapeCourses(
+      "20259",
+      "C S",
+      "U",
+      fetchImpl,
+      0,
+      undefined,
+      descriptions,
+    );
+    await fetchAndScrapeCourses(
+      "20256",
+      "C S",
+      "U",
+      fetchImpl,
+      0,
+      undefined,
+      descriptions,
+    );
+
+    expect(
+      requests.filter(({ url }) => !url.includes("/results/")),
+    ).toHaveLength(2);
+  });
+
+  test("does not reuse an empty description for later sections", async () => {
+    const rows = [11111, 22222, 33333]
+      .map(
+        (id) =>
+          `<tr><td data-th="Unique">${id}</td><td data-th="Status">open</td></tr>`,
+      )
+      .join("");
+    const results = `<table><tbody><tr><td class="course_header">C S 314 DATA STRUCTURES</td></tr>${rows}</tbody></table>`;
+    const fetched: string[] = [];
+    const fetchImpl = (async (input) => {
+      const url = String(input);
+      if (url.includes("/results/")) return new Response(results);
+      fetched.push(url.split("/").at(-2)!);
+      return new Response(
+        url.includes("/22222/")
+          ? '<div id="details"><p>Real description.</p></div>'
+          : '<div id="details"></div>',
+      );
+    }) as typeof fetch;
+
+    const courses = await fetchAndScrapeCourses(
+      "20259",
+      "C S",
+      "U",
+      fetchImpl,
+      0,
+    );
+
+    expect(fetched).toEqual(["11111", "22222"]);
+    expect(courses.map((course) => course.description)).toEqual([
+      [],
+      ["Real description."],
+      ["Real description."],
+    ]);
   });
 
   test("sends the session cookie with every request", async () => {
@@ -113,9 +195,10 @@ describe("catalog refresh", () => {
     try {
       await expect(
         refreshCatalog({
-          semester: "20259",
+          newestTerm: "20259",
           departments: ["C S", "M"],
           outputPath,
+          rawDirectory: directory,
           fetchImpl,
           descriptionDelayMs: 0,
         }),
@@ -141,23 +224,78 @@ describe("catalog refresh", () => {
     ).rejects.toThrow("Not logged in / session expired");
   });
 
-  test("validates and atomically writes a successful refresh", async () => {
+  test("scrapes three terms and merges them", async () => {
     const directory = await mkdtemp(join(tmpdir(), "dap-catalog-"));
     const outputPath = join(directory, "catalog.json");
+    const requests: CatalogRequest[] = [];
 
     try {
       const courses = await refreshCatalog({
-        semester: "20259",
+        newestTerm: "20259",
         departments: ["C S"],
         outputPath,
-        fetchImpl: await catalogFetch(),
+        rawDirectory: directory,
+        fetchImpl: await catalogFetch(undefined, requests),
         descriptionDelayMs: 0,
       });
       const written: unknown = JSON.parse(await readFile(outputPath, "utf8"));
 
-      validateCatalog(written, "20259");
+      validateCatalog(written);
       expect(written).toEqual(courses);
       expect(await Bun.file(`${outputPath}.tmp`).exists()).toBe(false);
+      for (const term of ["20259", "20256", "20252"]) {
+        expect(await Bun.file(rawTermPath(term, directory)).exists()).toBe(
+          true,
+        );
+      }
+      expect(courses.map((course) => course.id)).toEqual([
+        "C S|105A|COMPUTER PROGRAMMING: LABORATORY",
+        "C S|314H|DATA STRUCTURES: HONORS",
+      ]);
+      expect(courses[0].seasons).toEqual(["Spring", "Summer", "Fall"]);
+      expect(
+        requests.filter(({ url }) => !url.includes("/results/")),
+      ).toHaveLength(2);
+    } finally {
+      await rm(directory, { recursive: true, force: true });
+    }
+  });
+
+  test("skips terms that already have a raw file when asked", async () => {
+    const directory = await mkdtemp(join(tmpdir(), "dap-catalog-"));
+    const outputPath = join(directory, "catalog.json");
+    const requests: CatalogRequest[] = [];
+    const fetchImpl = await catalogFetch(undefined, requests);
+
+    try {
+      await refreshCatalog({
+        newestTerm: "20259",
+        departments: ["C S"],
+        outputPath,
+        rawDirectory: directory,
+        fetchImpl,
+        descriptionDelayMs: 0,
+      });
+      await rm(rawTermPath("20252", directory));
+      requests.length = 0;
+
+      await refreshCatalog({
+        newestTerm: "20259",
+        departments: ["C S"],
+        outputPath,
+        rawDirectory: directory,
+        fetchImpl,
+        descriptionDelayMs: 0,
+        skipExisting: true,
+      });
+
+      expect(requests.every(({ url }) => url.includes("/20252/"))).toBe(true);
+      expect(
+        requests.filter(({ url }) => !url.includes("/results/")),
+      ).toHaveLength(0);
+      expect(await Bun.file(rawTermPath("20252", directory)).exists()).toBe(
+        true,
+      );
     } finally {
       await rm(directory, { recursive: true, force: true });
     }
@@ -171,9 +309,10 @@ describe("catalog refresh", () => {
     try {
       await expect(
         refreshCatalog({
-          semester: "20259",
+          newestTerm: "20259",
           departments: ["C S", "BAD"],
           outputPath,
+          rawDirectory: directory,
           fetchImpl: await catalogFetch("BAD"),
           descriptionDelayMs: 0,
         }),

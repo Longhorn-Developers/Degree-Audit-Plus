@@ -1,17 +1,21 @@
-import { rename, writeFile } from "node:fs/promises";
-import { fileURLToPath } from "node:url";
+import { readFile } from "node:fs/promises";
 import { JSDOM } from "jsdom";
-import type { ScrapedCatalogCourse } from "../../domain/catalog";
+import type { CatalogCourse, ScrapedCatalogCourse } from "../../domain/catalog";
 import {
   CourseCatalogScraper,
   parseCourseDescription,
 } from "../../features/catalog/scraping/catalog-parser";
 import { DEPARTMENT_MAP } from "../../features/catalog/department-map";
-import { validateCatalog } from "./validate-catalog";
+import {
+  catalogCourseKey,
+  catalogPath,
+  mergeCatalogFiles,
+  rawCatalogDirectory,
+  rawTermPath,
+  termWindow,
+  writeJsonAtomically,
+} from "./merge-catalog";
 
-const catalogPath = fileURLToPath(
-  new URL("../../assets/ut-courses.json", import.meta.url),
-);
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 const UT_LOGIN_HOST = "enterprise.login.utexas.edu";
@@ -67,6 +71,7 @@ export async function fetchAndScrapeCourses(
   fetchImpl: typeof fetch = fetch,
   descriptionDelayMs = 100,
   cookie?: string,
+  descriptions = new Map<string, string[]>(),
 ): Promise<ScrapedCatalogCourse[]> {
   const courses: ScrapedCatalogCourse[] = [];
   const visited = new Set<string>();
@@ -92,12 +97,22 @@ export async function fetchAndScrapeCourses(
   for (const course of courses) {
     if (course.status === "CANCELLED") continue;
 
+    const key = catalogCourseKey(course);
+    const known = descriptions.get(key);
+    if (known) {
+      course.description = known;
+      continue;
+    }
+
     const id = String(course.uniqueId).padStart(5, "0");
     const detailUrl = `https://utdirect.utexas.edu/apps/registrar/course_schedule/${semester}/${id}/`;
     try {
       course.description = parseCourseDescription(
         await fetchUtPage(detailUrl, fetchImpl, cookie),
       );
+      if (course.description.length > 0) {
+        descriptions.set(key, course.description);
+      }
     } catch (error) {
       if (error instanceof NotLoggedInError) throw error;
       course.description = [];
@@ -108,14 +123,20 @@ export async function fetchAndScrapeCourses(
   return courses;
 }
 
-export async function refreshCatalog(options: {
-  semester: string;
+interface ScrapeOptions {
   departments: string[];
-  outputPath?: string;
+  rawDirectory?: string;
   fetchImpl?: typeof fetch;
   descriptionDelayMs?: number;
   cookie?: string;
-}) {
+}
+
+export async function scrapeTerm(
+  options: ScrapeOptions & {
+    semester: string;
+    descriptions?: Map<string, string[]>;
+  },
+): Promise<ScrapedCatalogCourse[]> {
   const courses = new Map<number, ScrapedCatalogCourse>();
   const failures: string[] = [];
 
@@ -129,6 +150,7 @@ export async function refreshCatalog(options: {
           options.fetchImpl,
           options.descriptionDelayMs,
           options.cookie,
+          options.descriptions,
         );
         scraped.forEach((course) => courses.set(course.uniqueId, course));
       } catch (error) {
@@ -141,24 +163,72 @@ export async function refreshCatalog(options: {
   }
 
   if (failures.length > 0) {
-    throw new Error(`Catalog refresh failed:\n${failures.join("\n")}`);
+    throw new Error(
+      `Catalog refresh failed for ${options.semester}:\n${failures.join("\n")}`,
+    );
   }
 
-  const catalog: unknown = [...courses.values()];
-  validateCatalog(catalog, options.semester);
+  const scraped = [...courses.values()];
+  await writeJsonAtomically(
+    rawTermPath(options.semester, options.rawDirectory),
+    scraped,
+  );
+  return scraped;
+}
 
-  const outputPath = options.outputPath ?? catalogPath;
-  const temporaryPath = `${outputPath}.tmp`;
-  await writeFile(temporaryPath, `${JSON.stringify(catalog, null, 2)}\n`);
-  await rename(temporaryPath, outputPath);
-  return catalog;
+async function readRawTerm(path: string) {
+  try {
+    return JSON.parse(await readFile(path, "utf8")) as ScrapedCatalogCourse[];
+  } catch {
+    return null;
+  }
+}
+
+export async function refreshCatalog(
+  options: ScrapeOptions & {
+    newestTerm: string;
+    outputPath?: string;
+    skipExisting?: boolean;
+    log?: (message: string) => void;
+  },
+): Promise<CatalogCourse[]> {
+  const terms = termWindow(options.newestTerm);
+  const descriptions = new Map<string, string[]>();
+
+  for (const term of terms) {
+    const path = rawTermPath(term, options.rawDirectory);
+    const existing = options.skipExisting ? await readRawTerm(path) : null;
+    if (existing) {
+      options.log?.(`Skipping ${term}, using ${path}`);
+      for (const course of existing) {
+        const key = catalogCourseKey(course);
+        if (course.description.length > 0 && !descriptions.has(key)) {
+          descriptions.set(key, course.description);
+        }
+      }
+      continue;
+    }
+
+    options.log?.(`Scraping ${term}`);
+    await scrapeTerm({ ...options, semester: term, descriptions });
+  }
+
+  return mergeCatalogFiles({
+    terms,
+    rawDirectory: options.rawDirectory,
+    outputPath: options.outputPath,
+  });
 }
 
 if (import.meta.main) {
-  const [semester, ...selectedDepartments] = process.argv.slice(2);
-  if (!/^\d{5}$/.test(semester ?? "")) {
+  const args = process.argv.slice(2);
+  const skipExisting = args.includes("--skip-existing");
+  const [newestTerm, ...selectedDepartments] = args.filter(
+    (arg) => arg !== "--skip-existing",
+  );
+  if (!/^\d{4}[269]$/.test(newestTerm ?? "")) {
     throw new Error(
-      'Usage: bun run catalog:refresh -- <semester> [department ...], for example: 20269 "C S"',
+      'Usage: bun run catalog:refresh -- [--skip-existing] <newestTerm> [department ...], for example: 20272 "C S"',
     );
   }
   // read from the environment only
@@ -173,6 +243,14 @@ if (import.meta.main) {
     selectedDepartments.length > 0
       ? selectedDepartments
       : Object.keys(DEPARTMENT_MAP);
-  const catalog = await refreshCatalog({ semester, departments, cookie });
-  console.log(`Wrote ${catalog.length} courses to ${catalogPath}.`);
+  const catalog = await refreshCatalog({
+    newestTerm,
+    departments,
+    cookie,
+    skipExisting,
+    log: console.log,
+  });
+  console.log(
+    `Wrote ${catalog.length} courses to ${catalogPath} (raw terms in ${rawCatalogDirectory}).`,
+  );
 }

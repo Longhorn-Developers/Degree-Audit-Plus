@@ -1,10 +1,11 @@
-import type {
-  CatalogCourseScheduleEntry,
-  CatalogInstructor,
-  CatalogInstructionMode,
-  CatalogSemester,
-  CatalogStatus,
-  ScrapedCatalogCourse,
+import {
+  creditHoursFromNumber,
+  type CatalogCourseScheduleEntry,
+  type CatalogInstructor,
+  type CatalogInstructionMode,
+  type CatalogSemester,
+  type CatalogStatus,
+  type ScrapedCatalogCourse,
 } from "@/domain/catalog";
 
 export interface ScrapedRow {
@@ -89,7 +90,7 @@ export class CourseCatalogScraper {
         courseName,
         department,
         number,
-        creditHours: this.getCreditHours(number),
+        creditHours: creditHoursFromNumber(number),
         status,
         isReserved,
         instructionMode: this.getInstructionMode(row),
@@ -204,14 +205,6 @@ export class CourseCatalogScraper {
         const [firstName, middleInitial] = rest.split(" ");
         return { fullName: name!, firstName, lastName, middleInitial };
       });
-  }
-
-  private getCreditHours(courseNumber: string): number {
-    let hours = Number(courseNumber[0]) || 3;
-    const suffix = courseNumber.slice(-1);
-    if (["A", "B"].includes(suffix)) hours /= 2;
-    if (["X", "Y", "Z"].includes(suffix)) hours /= 3;
-    return hours;
   }
 
   private getSchedule(row: Element): CatalogCourseScheduleEntry[] {

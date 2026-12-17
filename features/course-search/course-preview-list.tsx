@@ -5,12 +5,16 @@ import {
   getCurrentSemester,
   nextSemester,
   semesterToCcyys,
+  type SemesterSeason,
   type StringSemester,
 } from "@/domain/course";
 import { moveCourseToSemester } from "@/features/audit/audit-mutations";
 import { useAuditContext } from "@/features/audit/audit-provider";
 import { getAuditData, saveAuditData } from "@/features/audit/audit-storage";
-import { mapCatalogCourseToPreview } from "@/features/catalog/catalog-course-mappers";
+import {
+  getSeasonWarning,
+  mapCatalogCourseToPreview,
+} from "@/features/catalog/catalog-course-mappers";
 import { sendRuntimeMessage, type CoursePreview } from "@/lib/browser/messages";
 import { capPercentage, cn } from "@/lib/utils";
 import {
@@ -18,6 +22,7 @@ import {
   CheckIcon,
   InfoIcon,
   PlusIcon,
+  WarningIcon,
 } from "@phosphor-icons/react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import CourseCard from "./course-card";
@@ -65,15 +70,15 @@ async function moveAddedCourse(
 function findCoursesInAudit(
   courses: CatalogCourse[],
   auditCourses: { code: string; name: string }[],
-): Set<number> {
+): Set<string> {
   const planned = new Set(
     auditCourses.map(({ code, name }) => courseKey(code, name)),
   );
-  const found = new Set<number>();
+  const found = new Set<string>();
   for (const course of courses) {
     const code = `${course.department} ${course.number}`;
     if (planned.has(courseKey(code, course.courseName))) {
-      found.add(course.uniqueId);
+      found.add(course.id);
     }
   }
   return found;
@@ -83,12 +88,19 @@ type Preview =
   | { status: "idle" }
   | { status: "loading" }
   // auditId is the audit the preview was compared with, courseId the course
-  | { status: "done"; result: CoursePreview; auditId: string; courseId: number }
+  | {
+      status: "done";
+      result: CoursePreview;
+      auditId: string;
+      courseId: string;
+      seasons: SemesterSeason[];
+    }
   | {
       status: "adding";
       result: CoursePreview;
       auditId: string;
-      courseId: number;
+      courseId: string;
+      seasons: SemesterSeason[];
     }
   | { status: "added"; semester: StringSemester }
   | { status: "taken" }
@@ -104,7 +116,7 @@ export default function CoursePreviewList({
   className?: string;
 }) {
   const { currentAuditId, setCurrentAuditId, courseMap } = useAuditContext();
-  const [selectedId, setSelectedId] = useState<number | null>(null);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
   const [preview, setPreview] = useState<Preview>({ status: "idle" });
   const [semester, setSemester] = useState<StringSemester>(PREVIEW_SEMESTER);
   const inAuditIds = useMemo(
@@ -115,10 +127,10 @@ export default function CoursePreviewList({
       ),
     [courses, courseMap],
   );
-  const isAdded = (course: CatalogCourse) => inAuditIds.has(course.uniqueId);
+  const isAdded = (course: CatalogCourse) => inAuditIds.has(course.id);
   const latest = useRef(0);
   // refs, not state, so a double click in the same frame is still caught
-  const shownCourse = useRef<number | null>(null);
+  const shownCourse = useRef<string | null>(null);
   const isAdding = useRef(false);
   const acceptedAuditId = useRef<string | null>(null);
 
@@ -135,14 +147,14 @@ export default function CoursePreviewList({
 
   const previewCourse = async (course: CatalogCourse) => {
     // the course already loading or shown, clicking another one still switches
-    if (shownCourse.current === course.uniqueId) return;
+    if (shownCourse.current === course.id) return;
     if (isAdded(course)) return;
-    shownCourse.current = course.uniqueId;
+    shownCourse.current = course.id;
     const request = ++latest.current;
     const auditId = currentAuditId;
     const name = `${course.department} ${course.number}`;
     console.log(`Preview ${name}: started`);
-    setSelectedId(course.uniqueId);
+    setSelectedId(course.id);
     setPreview({ status: "loading" });
 
     const response = await sendRuntimeMessage({
@@ -174,7 +186,8 @@ export default function CoursePreviewList({
         status: "done",
         result: response,
         auditId,
-        courseId: course.uniqueId,
+        courseId: course.id,
+        seasons: course.seasons,
       });
     } else if (response?.error === "ALREADY_TAKEN") {
       setPreview({ status: "taken" });
@@ -186,14 +199,15 @@ export default function CoursePreviewList({
   const acceptPreview = async (
     result: CoursePreview,
     auditId: string,
-    courseId: number,
+    courseId: string,
+    seasons: SemesterSeason[],
   ) => {
     if (isAdding.current) return;
     isAdding.current = true;
     const request = latest.current;
     const addedTo = semester;
-    const course = courses.find(({ uniqueId }) => uniqueId === courseId);
-    setPreview({ status: "adding", result, auditId, courseId });
+    const course = courses.find(({ id }) => id === courseId);
+    setPreview({ status: "adding", result, auditId, courseId, seasons });
 
     // the audit the preview was made on, even if another one is open now
     const response = await sendRuntimeMessage({
@@ -232,23 +246,22 @@ export default function CoursePreviewList({
       <div className={cn("space-y-2", className)}>
         {courses.map((course) => (
           <CourseCard
-            key={course.uniqueId}
+            key={course.id}
             course={mapCatalogCourseToPreview(course)}
             type="add"
-            loading={
-              preview.status === "loading" && course.uniqueId === selectedId
-            }
+            loading={preview.status === "loading" && course.id === selectedId}
             added={isAdded(course)}
             onClick={() => void previewCourse(course)}
             className={cn(
               "w-full",
-              course.uniqueId === selectedId && "border-dap-plan-green",
+              course.id === selectedId && "border-dap-plan-green",
             )}
           />
         ))}
       </div>
       <PreviewResult
         preview={preview}
+        semester={semester}
         semesterPicker={
           <SelectDropdown
             icon={<CalendarDotsIcon size={28} />}
@@ -261,8 +274,8 @@ export default function CoursePreviewList({
             disabled={preview.status === "adding"}
           />
         }
-        onAccept={(result, auditId, courseId) =>
-          void acceptPreview(result, auditId, courseId)
+        onAccept={(result, auditId, courseId, seasons) =>
+          void acceptPreview(result, auditId, courseId, seasons)
         }
       />
     </div>
@@ -285,12 +298,19 @@ function InfoBox({ children }: { children: React.ReactNode }) {
 
 function PreviewResult({
   preview,
+  semester,
   semesterPicker,
   onAccept,
 }: {
   preview: Preview;
+  semester: StringSemester;
   semesterPicker: React.ReactNode;
-  onAccept: (result: CoursePreview, auditId: string, courseId: number) => void;
+  onAccept: (
+    result: CoursePreview,
+    auditId: string,
+    courseId: string,
+    seasons: SemesterSeason[],
+  ) => void;
 }) {
   if (preview.status === "idle") return null;
 
@@ -323,6 +343,7 @@ function PreviewResult({
   const { diff, degree, missingPlanned, removedPlanned } = preview.result;
   const { rules, progress } = diff;
   const adding = preview.status === "adding";
+  const seasonWarning = getSeasonWarning(preview.seasons, semester);
   const beforeFormattedPercentage = capPercentage(progress.before);
   const afterFormattedPercentage = capPercentage(progress.after);
 
@@ -368,12 +389,23 @@ function PreviewResult({
         </p>
       )}
       <div className="pt-2">{semesterPicker}</div>
+      {seasonWarning && (
+        <div className="flex items-center gap-2.5 rounded-md border border-amber-600 bg-amber-600/10 px-3 py-2 text-sm text-text">
+          <WarningIcon size={18} className="shrink-0 text-amber-600" />
+          <p>{seasonWarning.full}</p>
+        </div>
+      )}
       <Button
         type="button"
         fill="solid"
         disabled={adding}
         onClick={() =>
-          onAccept(preview.result, preview.auditId, preview.courseId)
+          onAccept(
+            preview.result,
+            preview.auditId,
+            preview.courseId,
+            preview.seasons,
+          )
         }
         className="mt-2 w-full h-10 bg-dap-plan-green hover:bg-dap-plan-green-hover text-white border-none rounded-md font-semibold disabled:opacity-50 disabled:cursor-not-allowed"
       >
