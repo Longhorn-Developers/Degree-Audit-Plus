@@ -1,5 +1,6 @@
 import {
   getCurrentSemester,
+  isUserPlannedCourse,
   sortSemesters,
   type Course,
   type SemesterSeason,
@@ -26,13 +27,23 @@ function lookUpSeasons(code: string, name: string) {
   return seasons;
 }
 
+export function seasonWarningApplies(
+  course: Pick<Course, "semester" | "status" | "future"> | undefined,
+): boolean {
+  return (
+    course !== undefined &&
+    isUserPlannedCourse(course) &&
+    sortSemesters(course.semester, getCurrentSemester()) >= 0
+  );
+}
+
 export function useSeasonWarning(
-  course: Pick<Course, "code" | "name" | "semester" | "status"> | undefined,
+  course:
+    | Pick<Course, "code" | "name" | "semester" | "status" | "future">
+    | undefined,
 ): SeasonWarning | null {
   const [seasons, setSeasons] = useState<SemesterSeason[] | null>(null);
-  const applies =
-    course?.status === "Planned" &&
-    sortSemesters(course.semester, getCurrentSemester()) >= 0;
+  const applies = seasonWarningApplies(course);
   const code = course?.code;
   const name = course?.name;
 

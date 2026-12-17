@@ -3,6 +3,11 @@ export type Status = "Completed" | "In Progress" | "Not Started";
 export type PlannableStatus = Status | "Planned";
 export type SemesterSeason = "Fall" | "Spring" | "Summer";
 export type Year = number;
+export const SEASON_ORDER: readonly SemesterSeason[] = [
+  "Spring",
+  "Summer",
+  "Fall",
+];
 export type StringSemester = `${SemesterSeason} ${Year}`;
 
 export function getCurrentSemester(date = new Date()): StringSemester {

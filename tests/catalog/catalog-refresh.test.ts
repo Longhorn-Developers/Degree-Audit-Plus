@@ -97,6 +97,42 @@ describe("catalog refresh", () => {
     ).toHaveLength(2);
   });
 
+  test("does not reuse an empty description for later sections", async () => {
+    const rows = [11111, 22222, 33333]
+      .map(
+        (id) =>
+          `<tr><td data-th="Unique">${id}</td><td data-th="Status">open</td></tr>`,
+      )
+      .join("");
+    const results = `<table><tbody><tr><td class="course_header">C S 314 DATA STRUCTURES</td></tr>${rows}</tbody></table>`;
+    const fetched: string[] = [];
+    const fetchImpl = (async (input) => {
+      const url = String(input);
+      if (url.includes("/results/")) return new Response(results);
+      fetched.push(url.split("/").at(-2)!);
+      return new Response(
+        url.includes("/22222/")
+          ? '<div id="details"><p>Real description.</p></div>'
+          : '<div id="details"></div>',
+      );
+    }) as typeof fetch;
+
+    const courses = await fetchAndScrapeCourses(
+      "20259",
+      "C S",
+      "U",
+      fetchImpl,
+      0,
+    );
+
+    expect(fetched).toEqual(["11111", "22222"]);
+    expect(courses.map((course) => course.description)).toEqual([
+      [],
+      ["Real description."],
+      ["Real description."],
+    ]);
+  });
+
   test("sends the session cookie with every request", async () => {
     const requests: CatalogRequest[] = [];
     await fetchAndScrapeCourses(

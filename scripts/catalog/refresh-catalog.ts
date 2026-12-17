@@ -110,7 +110,9 @@ export async function fetchAndScrapeCourses(
       course.description = parseCourseDescription(
         await fetchUtPage(detailUrl, fetchImpl, cookie),
       );
-      descriptions.set(key, course.description);
+      if (course.description.length > 0) {
+        descriptions.set(key, course.description);
+      }
     } catch (error) {
       if (error instanceof NotLoggedInError) throw error;
       course.description = [];

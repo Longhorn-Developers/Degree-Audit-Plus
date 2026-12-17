@@ -4,6 +4,7 @@ import {
   mergeCatalogTerms,
   termWindow,
 } from "../../scripts/catalog/merge-catalog";
+import { catalogCourseToPlannedCourse } from "../../features/catalog/catalog-course-mappers";
 import { validateCatalog } from "../../scripts/catalog/validate-catalog";
 
 let nextUniqueId = 10000;
@@ -252,6 +253,35 @@ describe("merge catalog terms", () => {
       "C S|314H|DATA STRUCTURES",
       "M|408C|DATA STRUCTURES",
     ]);
+  });
+});
+
+describe("credit hours", () => {
+  test.each([
+    ["w204", "204", 2],
+    ["f422C", "422C", 4],
+    ["s804", "804", 8],
+    ["n110A", "110A", 0.5],
+    ["w679HB", "679HB", 3],
+    ["f316X", "316X", 1],
+    ["068", "068", 0],
+    ["001F", "001F", 0],
+    ["w001A", "001A", 0],
+  ])("derives hours for %s from the cleaned number", (raw, number, hours) => {
+    const catalog = mergeCatalogTerms([
+      { term: "20266", courses: [section({ number: raw, creditHours: 99 })] },
+    ]);
+
+    expect(catalog[0]).toMatchObject({ number, creditHours: hours });
+  });
+
+  test("accepts zero-hour courses", () => {
+    const catalog = mergeCatalogTerms([
+      { term: "20272", courses: [section({ number: "068" })] },
+    ]);
+
+    expect(() => validateCatalog(catalog)).not.toThrow();
+    expect(catalogCourseToPlannedCourse(catalog[0]).hours).toBe(0);
   });
 });
 

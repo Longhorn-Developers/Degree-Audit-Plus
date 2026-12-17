@@ -390,9 +390,9 @@ function PreviewResult({
       )}
       <div className="pt-2">{semesterPicker}</div>
       {seasonWarning && (
-        <div className="flex items-center gap-2.5 rounded-md border border-dap-red bg-dap-red/10 px-3 py-2 text-sm text-text">
-          <WarningIcon size={18} className="shrink-0 text-dap-red" />
-          <p>WARNING: {seasonWarning.full}</p>
+        <div className="flex items-center gap-2.5 rounded-md border border-amber-600 bg-amber-600/10 px-3 py-2 text-sm text-text">
+          <WarningIcon size={18} className="shrink-0 text-amber-600" />
+          <p>{seasonWarning.full}</p>
         </div>
       )}
       <Button

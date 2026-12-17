@@ -1,8 +1,16 @@
 import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import type { CatalogCourse, ScrapedCatalogCourse } from "../../domain/catalog";
-import type { SemesterSeason } from "../../domain/course";
+import {
+  creditHoursFromNumber,
+  type CatalogCourse,
+  type ScrapedCatalogCourse,
+} from "../../domain/catalog";
+import {
+  ccyysToSemester,
+  SEASON_ORDER,
+  type SemesterSeason,
+} from "../../domain/course";
 import { validateCatalog } from "./validate-catalog";
 
 export const catalogPath = fileURLToPath(
@@ -12,17 +20,10 @@ export const rawCatalogDirectory = fileURLToPath(
   new URL("./raw", import.meta.url),
 );
 
-const SEASON_ORDER: SemesterSeason[] = ["Spring", "Summer", "Fall"];
-const TERM_SEASONS: Record<string, SemesterSeason> = {
-  "2": "Spring",
-  "6": "Summer",
-  "9": "Fall",
-};
-
 export function termSeason(term: string): SemesterSeason {
-  const season = /^\d{4}[269]$/.test(term) ? TERM_SEASONS[term[4]] : undefined;
-  if (!season) throw new Error(`Invalid term code: ${term}`);
-  return season;
+  const semester = ccyysToSemester(term);
+  if (!semester) throw new Error(`Invalid term code: ${term}`);
+  return semester.split(" ")[0] as SemesterSeason;
 }
 
 export function termWindow(newestTerm: string, count = 3): string[] {
@@ -96,7 +97,7 @@ export function mergeCatalogTerms(
           courseName,
           department,
           number,
-          creditHours: section.creditHours,
+          creditHours: creditHoursFromNumber(number),
           instructors: [],
           flags: [],
           core: [],
@@ -107,9 +108,6 @@ export function mergeCatalogTerms(
         merged.set(key, course);
       }
 
-      if (!Number.isFinite(course.creditHours)) {
-        course.creditHours = section.creditHours;
-      }
       if (course.description.length === 0 && section.description.length > 0) {
         course.description = section.description;
       }

@@ -3712,7 +3712,7 @@
     "courseName": "ADVERTISING INTERNSHIP",
     "department": "ADV",
     "number": "650",
-    "creditHours": 3,
+    "creditHours": 6,
     "instructors": [
       {
         "fullName": "CUNNINGHAM, ISABELLA C",
@@ -15859,7 +15859,7 @@
     "courseName": "RESEARCH INTERNSHIP",
     "department": "ANT",
     "number": "676P",
-    "creditHours": 3,
+    "creditHours": 6,
     "instructors": [],
     "flags": [],
     "core": [],
@@ -19133,7 +19133,7 @@
     "courseName": "ADV DESIGN STUDIO",
     "department": "ARC",
     "number": "561R",
-    "creditHours": 3,
+    "creditHours": 5,
     "instructors": [
       {
         "fullName": "ALMY, DEAN J",
@@ -25044,7 +25044,7 @@
     "courseName": "AMER SIGN LANGUAGE I: BEG",
     "department": "ASL",
     "number": "601D",
-    "creditHours": 3,
+    "creditHours": 6,
     "instructors": [
       {
         "fullName": "WHITE, DEBORAH E",
@@ -25123,7 +25123,7 @@
     "courseName": "AMER SIGN LANGUAGE II: BEG",
     "department": "ASL",
     "number": "610D",
-    "creditHours": 3,
+    "creditHours": 6,
     "instructors": [
       {
         "fullName": "MILLER, DON A",
@@ -25831,7 +25831,7 @@
     "courseName": "FIRST-YEAR INTEREST GROUP SMNR",
     "department": "B A",
     "number": "001F",
-    "creditHours": 3,
+    "creditHours": 0,
     "instructors": [
       {
         "fullName": "POWELL, LOVELYS JR",
@@ -28457,7 +28457,7 @@
     "courseName": "PEER ASSISTANT",
     "department": "BIO",
     "number": "068",
-    "creditHours": 3,
+    "creditHours": 0,
     "instructors": [],
     "flags": [],
     "core": [],
@@ -37224,7 +37224,7 @@
     "courseName": "INTRO TO CHEMICAL PRACTICE",
     "department": "CH",
     "number": "204",
-    "creditHours": 3,
+    "creditHours": 2,
     "instructors": [
       {
         "fullName": "SOTELO, PAOLA",
@@ -38966,7 +38966,7 @@
     "courseName": "PEER MENTORSHIP",
     "department": "CHE",
     "number": "018C",
-    "creditHours": 3,
+    "creditHours": 0,
     "instructors": [],
     "flags": [],
     "core": [],
@@ -38984,7 +38984,7 @@
     "courseName": "UNDERGRAD RESEARCH PRACTICUM",
     "department": "CHE",
     "number": "077C",
-    "creditHours": 3,
+    "creditHours": 0,
     "instructors": [],
     "flags": [],
     "core": [],
@@ -39002,7 +39002,7 @@
     "courseName": "UNDERGRAD RESEARCH INTERNSHIP",
     "department": "CHE",
     "number": "079I",
-    "creditHours": 3,
+    "creditHours": 0,
     "instructors": [],
     "flags": [],
     "core": [],
@@ -45313,7 +45313,7 @@
     "courseName": "PATHWAY PROGRAMS",
     "department": "COM",
     "number": "013",
-    "creditHours": 3,
+    "creditHours": 0,
     "instructors": [],
     "flags": [],
     "core": [],
@@ -45331,7 +45331,7 @@
     "courseName": "SUCCESS SCHOLARS SEMINAR",
     "department": "COM",
     "number": "013",
-    "creditHours": 3,
+    "creditHours": 0,
     "instructors": [],
     "flags": [],
     "core": [],
@@ -45349,7 +45349,7 @@
     "courseName": "HONORS REFLECTION",
     "department": "COM",
     "number": "040H",
-    "creditHours": 3,
+    "creditHours": 0,
     "instructors": [
       {
         "fullName": "KHOO, GUAN SOON",
@@ -45420,7 +45420,7 @@
     "courseName": "ESPORTS",
     "department": "COM",
     "number": "134",
-    "creditHours": 3,
+    "creditHours": 1,
     "instructors": [
       {
         "fullName": "BAYS, BENJAMIN L",
@@ -50028,7 +50028,7 @@
     "courseName": "DEVELOPMENTAL MATHEMATICS 0",
     "department": "DEV",
     "number": "000M",
-    "creditHours": 3,
+    "creditHours": 0,
     "instructors": [
       {
         "fullName": "LADUE, MATT",
@@ -50052,7 +50052,7 @@
     "courseName": "DEVELOPMENTAL SUPPORT",
     "department": "DEV",
     "number": "000R",
-    "creditHours": 3,
+    "creditHours": 0,
     "instructors": [
       {
         "fullName": "LADUE, MATT",
@@ -53637,7 +53637,7 @@
     "courseName": "SHAKESPEARE AT WINEDALE",
     "department": "E",
     "number": "678SA",
-    "creditHours": 1.5,
+    "creditHours": 3,
     "instructors": [
       {
         "fullName": "BROKAW, KATHERINE STEELE",
@@ -53663,7 +53663,7 @@
     "courseName": "SHAKESPEARE AT WINEDALE-TX",
     "department": "E",
     "number": "678SB",
-    "creditHours": 1.5,
+    "creditHours": 3,
     "instructors": [
       {
         "fullName": "BROKAW, KATHERINE STEELE",
@@ -54129,7 +54129,7 @@
     "courseName": "COOPERATIVE ENGINEERING",
     "department": "E S",
     "number": "125N",
-    "creditHours": 3,
+    "creditHours": 1,
     "instructors": [],
     "flags": [],
     "core": [],
@@ -56835,7 +56835,7 @@
     "courseName": "SOFTWR DSGN/IMPLMENTTN II",
     "department": "ECE",
     "number": "422C",
-    "creditHours": 3,
+    "creditHours": 4,
     "instructors": [
       {
         "fullName": "SAMANT, ABHAY",
@@ -66329,7 +66329,7 @@
     "courseName": "SUCCESS SEMINAR",
     "department": "F A",
     "number": "005C",
-    "creditHours": 3,
+    "creditHours": 0,
     "instructors": [
       {
         "fullName": "GOMEZ-REYES, MIA G",
@@ -71727,7 +71727,7 @@
     "courseName": "GEOPHYSICS FIELD CAMP",
     "department": "GEO",
     "number": "661B",
-    "creditHours": 1.5,
+    "creditHours": 3,
     "instructors": [
       {
         "fullName": "SPIKES, KYLE THOMAS",
@@ -71768,7 +71768,7 @@
     "courseName": "SPCL ST GEOPHYSICS RES/FLD/INT",
     "department": "GEO",
     "number": "679GB",
-    "creditHours": 1.5,
+    "creditHours": 3,
     "instructors": [],
     "flags": [],
     "core": [],
@@ -72220,7 +72220,7 @@
     "courseName": "ACC SEC-YR GER: REA MOD GER",
     "department": "GER",
     "number": "612",
-    "creditHours": 3,
+    "creditHours": 6,
     "instructors": [
       {
         "fullName": "BAYONA ROMAN, MARISOL",
@@ -72440,7 +72440,7 @@
     "courseName": "INTENSIVE GREEK",
     "department": "GK",
     "number": "412",
-    "creditHours": 3,
+    "creditHours": 4,
     "instructors": [
       {
         "fullName": "ANDERSON, JOHN",
@@ -72514,7 +72514,7 @@
     "courseName": "INTENSIVE BEGINNING GREEK",
     "department": "GK",
     "number": "804",
-    "creditHours": 3,
+    "creditHours": 8,
     "instructors": [
       {
         "fullName": "MURPHY, DEAN",
@@ -79036,7 +79036,7 @@
     "courseName": "PROBS CRS: RSRCH PRACTICUM",
     "department": "HDF",
     "number": "155R",
-    "creditHours": 3,
+    "creditHours": 1,
     "instructors": [],
     "flags": [],
     "core": [],
@@ -79092,7 +79092,7 @@
     "courseName": "PROBS CRS: RSRCH PRACTICUM",
     "department": "HDF",
     "number": "255R",
-    "creditHours": 3,
+    "creditHours": 2,
     "instructors": [],
     "flags": [],
     "core": [],
@@ -98654,7 +98654,7 @@
     "courseName": "LIB ARTS CAREER",
     "department": "L A",
     "number": "001N",
-    "creditHours": 3,
+    "creditHours": 0,
     "instructors": [],
     "flags": [],
     "core": [],
@@ -98671,7 +98671,7 @@
     "courseName": "FIRST-YEAR SEMINAR",
     "department": "L A",
     "number": "001Q",
-    "creditHours": 3,
+    "creditHours": 0,
     "instructors": [
       {
         "fullName": "VO, RITCHIE",
@@ -98696,7 +98696,7 @@
     "courseName": "PACE WORKSHOP",
     "department": "L A",
     "number": "002P",
-    "creditHours": 3,
+    "creditHours": 0,
     "instructors": [
       {
         "fullName": "TAYLOR, BETTY JEANNE WOLF",
@@ -98717,7 +98717,7 @@
     "courseName": "INTERNSHIP EXPERIENCE",
     "department": "L A",
     "number": "011",
-    "creditHours": 3,
+    "creditHours": 0,
     "instructors": [
       {
         "fullName": "GIANI, MATTHEW S",
@@ -108620,7 +108620,7 @@
     "courseName": "MECHANICAL ENGR DESIGN PROJECT",
     "department": "M E",
     "number": "266K",
-    "creditHours": 3,
+    "creditHours": 2,
     "instructors": [
       {
         "fullName": "FEY, NICHOLAS P",
@@ -108645,7 +108645,7 @@
     "courseName": "DESIGN PROJECT LABORATORY",
     "department": "M E",
     "number": "266P",
-    "creditHours": 3,
+    "creditHours": 2,
     "instructors": [
       {
         "fullName": "FEY, NICHOLAS P",
@@ -108670,7 +108670,7 @@
     "courseName": "PROJECTS IN MECHANICAL ENGR",
     "department": "M E",
     "number": "277K",
-    "creditHours": 3,
+    "creditHours": 2,
     "instructors": [],
     "flags": [],
     "core": [],
@@ -110411,7 +110411,7 @@
     "courseName": "LEADERSHIP LABORATORY",
     "department": "M S",
     "number": "000",
-    "creditHours": 3,
+    "creditHours": 0,
     "instructors": [
       {
         "fullName": "RINALDI, MARIA E",
@@ -116837,7 +116837,7 @@
     "courseName": "INDEP RESEARCH IN MARKETING",
     "department": "MKT",
     "number": "179C",
-    "creditHours": 3,
+    "creditHours": 1,
     "instructors": [],
     "flags": [],
     "core": [],
@@ -117813,7 +117813,7 @@
     "courseName": "PRACTICUM IN MEDICAL LAB SCI",
     "department": "MLS",
     "number": "001D",
-    "creditHours": 3,
+    "creditHours": 0,
     "instructors": [
       {
         "fullName": "FIELD, LEANNE H",
@@ -118346,7 +118346,7 @@
     "courseName": "STRING EDUCATION: TEACH/LEARN",
     "department": "MUS",
     "number": "007P",
-    "creditHours": 3,
+    "creditHours": 0,
     "instructors": [
       {
         "fullName": "GUARRIELLO, MARISSA",
@@ -123981,7 +123981,7 @@
     "courseName": "DRILL",
     "department": "N S",
     "number": "000",
-    "creditHours": 3,
+    "creditHours": 0,
     "instructors": [
       {
         "fullName": "CUELLAR, MATTHEW",
@@ -125154,7 +125154,7 @@
     "courseName": "EXPERIENTIAL LEARNING",
     "department": "NSC",
     "number": "001F",
-    "creditHours": 3,
+    "creditHours": 0,
     "instructors": [
       {
         "fullName": "DEPUE WARD, LAUREN J",
@@ -131631,7 +131631,7 @@
     "courseName": "PUBLIC RELATIONS INTERNSHIP",
     "department": "P R",
     "number": "650",
-    "creditHours": 3,
+    "creditHours": 6,
     "instructors": [
       {
         "fullName": "CUNNINGHAM, ISABELLA C",
@@ -132651,7 +132651,7 @@
     "courseName": "7-BEGIN SOCL DANCE: FOLLOWS",
     "department": "PED",
     "number": "103L",
-    "creditHours": 3,
+    "creditHours": 1,
     "instructors": [
       {
         "fullName": "ENGE, NICHOLAS M",
@@ -132822,7 +132822,7 @@
     "courseName": "KICKBOXING AND SELF-DEFENSE",
     "department": "PED",
     "number": "105V",
-    "creditHours": 3,
+    "creditHours": 1,
     "instructors": [
       {
         "fullName": "CHARTOUNI, JASON",
@@ -148767,7 +148767,7 @@
     "courseName": "INTNSHP IN MEDIA INDUSTRIES",
     "department": "RTF",
     "number": "630N",
-    "creditHours": 3,
+    "creditHours": 6,
     "instructors": [
       {
         "fullName": "BARBER, MICAH ROBERT",
@@ -148823,7 +148823,7 @@
     "courseName": "SEMESTER IN LOS ANGELES INT",
     "department": "RTF",
     "number": "650L",
-    "creditHours": 3,
+    "creditHours": 6,
     "instructors": [
       {
         "fullName": "LASSER, AMY FRANCES",
@@ -148851,7 +148851,7 @@
     "courseName": "SEMESTER IN NY INTERN",
     "department": "RTF",
     "number": "650N",
-    "creditHours": 3,
+    "creditHours": 6,
     "instructors": [
       {
         "fullName": "BARBER, MICAH ROBERT",
@@ -150212,7 +150212,7 @@
     "courseName": "HONORS TUTORIAL COURSE",
     "department": "S W",
     "number": "679HA",
-    "creditHours": 1.5,
+    "creditHours": 3,
     "instructors": [],
     "flags": [],
     "core": [],
@@ -163331,7 +163331,7 @@
     "courseName": "FIRST-YR INTEREST GROUP-COLA",
     "department": "UGS",
     "number": "016",
-    "creditHours": 3,
+    "creditHours": 0,
     "instructors": [
       {
         "fullName": "RIEGERT, ANNIE",
@@ -163597,7 +163597,7 @@
     "courseName": "FIRST-YR INTEREST GROUP-EDUC",
     "department": "UGS",
     "number": "016",
-    "creditHours": 3,
+    "creditHours": 0,
     "instructors": [
       {
         "fullName": "VILLARREAL, ADRIA",
@@ -163700,7 +163700,7 @@
     "courseName": "FIRST-YR INTEREST GROUP-ENGR",
     "department": "UGS",
     "number": "016",
-    "creditHours": 3,
+    "creditHours": 0,
     "instructors": [
       {
         "fullName": "BIRDWELL, BRETTNEY",
@@ -163936,7 +163936,7 @@
     "courseName": "FIRST-YR INTEREST GROUP-F A",
     "department": "UGS",
     "number": "016",
-    "creditHours": 3,
+    "creditHours": 0,
     "instructors": [
       {
         "fullName": "SIMMONS, AMY L",
@@ -163983,7 +163983,7 @@
     "courseName": "FIRST-YR INTEREST GROUP-GEO",
     "department": "UGS",
     "number": "016",
-    "creditHours": 3,
+    "creditHours": 0,
     "instructors": [
       {
         "fullName": "THOMSEN, STEPHANIE LAUREN",
@@ -164024,7 +164024,7 @@
     "courseName": "FIRST-YR INTEREST GROUP-INFO",
     "department": "UGS",
     "number": "016",
-    "creditHours": 3,
+    "creditHours": 0,
     "instructors": [
       {
         "fullName": "WILLETT, JEFFERY",
@@ -164049,7 +164049,7 @@
     "courseName": "FIRST-YR INTEREST GROUP-NUR",
     "department": "UGS",
     "number": "016",
-    "creditHours": 3,
+    "creditHours": 0,
     "instructors": [
       {
         "fullName": "LEMASTER, MICHELLE",
@@ -164091,7 +164091,7 @@
     "courseName": "FIRST-YR INTEREST GRP SMR-ENGR",
     "department": "UGS",
     "number": "016",
-    "creditHours": 3,
+    "creditHours": 0,
     "instructors": [],
     "flags": [],
     "core": [],
@@ -164105,7 +164105,7 @@
     "courseName": "FIRST-YR INTRST GROUP SMNR-LBJ",
     "department": "UGS",
     "number": "016",
-    "creditHours": 3,
+    "creditHours": 0,
     "instructors": [
       {
         "fullName": "GUAJARDO, SARA B",
@@ -164136,7 +164136,7 @@
     "courseName": "FIRST-YEAR CONNECTION SMNR-ULN",
     "department": "UGS",
     "number": "016C",
-    "creditHours": 3,
+    "creditHours": 0,
     "instructors": [
       {
         "fullName": "JEAN VARLACK, CATHIE",
@@ -164161,7 +164161,7 @@
     "courseName": "FIRST-YR CONNECTION SMNR-ENGR",
     "department": "UGS",
     "number": "016C",
-    "creditHours": 3,
+    "creditHours": 0,
     "instructors": [
       {
         "fullName": "GUZMAN, LESLIE",
@@ -164186,7 +164186,7 @@
     "courseName": "SOPH INTEREST GROUP SMNR-NUR",
     "department": "UGS",
     "number": "016S",
-    "creditHours": 3,
+    "creditHours": 0,
     "instructors": [
       {
         "fullName": "COLEMAN, LIZZY",
@@ -164211,7 +164211,7 @@
     "courseName": "TRANSFER INTEREST GROUP SEM",
     "department": "UGS",
     "number": "016T",
-    "creditHours": 3,
+    "creditHours": 0,
     "instructors": [
       {
         "fullName": "PRICE, CAROLYN RHODES",
@@ -164237,7 +164237,7 @@
     "courseName": "TRANSFER INTEREST GRP SEM-CNS",
     "department": "UGS",
     "number": "016T",
-    "creditHours": 3,
+    "creditHours": 0,
     "instructors": [
       {
         "fullName": "RUTKOWSKI, AARON",
@@ -164262,7 +164262,7 @@
     "courseName": "TRANSFER INTEREST GRP SEM-COLA",
     "department": "UGS",
     "number": "016T",
-    "creditHours": 3,
+    "creditHours": 0,
     "instructors": [
       {
         "fullName": "RUSSELL, BRYAN E",
@@ -164337,7 +164337,7 @@
     "courseName": "TRANSFER INTEREST GRP SEM-EDU",
     "department": "UGS",
     "number": "016T",
-    "creditHours": 3,
+    "creditHours": 0,
     "instructors": [
       {
         "fullName": "DAVIS, KEITH",
@@ -164372,7 +164372,7 @@
     "courseName": "TRANSFER INTEREST GRP SEM-ENGR",
     "department": "UGS",
     "number": "016T",
-    "creditHours": 3,
+    "creditHours": 0,
     "instructors": [
       {
         "fullName": "STITES, RYAN EUGENE",
@@ -164408,7 +164408,7 @@
     "courseName": "TRANSFR-YR INT GROUP SMNR",
     "department": "UGS",
     "number": "016T",
-    "creditHours": 3,
+    "creditHours": 0,
     "instructors": [
       {
         "fullName": "PRICE, CAROLYN RHODES",
@@ -164434,7 +164434,7 @@
     "courseName": "TRANSFR-YR INT GROUP SMNR-CNS",
     "department": "UGS",
     "number": "016T",
-    "creditHours": 3,
+    "creditHours": 0,
     "instructors": [
       {
         "fullName": "RUTKOWSKI, AARON",
@@ -164459,7 +164459,7 @@
     "courseName": "TRANSFR-YR INT GROUP SMNR-COLA",
     "department": "UGS",
     "number": "016T",
-    "creditHours": 3,
+    "creditHours": 0,
     "instructors": [
       {
         "fullName": "VO, RITCHIE",
@@ -164479,7 +164479,7 @@
     "courseName": "TRANSFR-YR INT GROUP SMNR-EDU",
     "department": "UGS",
     "number": "016T",
-    "creditHours": 3,
+    "creditHours": 0,
     "instructors": [
       {
         "fullName": "MARTINEZ, PAOLA",
@@ -164514,7 +164514,7 @@
     "courseName": "TRANSFR-YR INTEREST GROUP SMNR",
     "department": "UGS",
     "number": "016T",
-    "creditHours": 3,
+    "creditHours": 0,
     "instructors": [
       {
         "fullName": "SARR, YACINE A",
@@ -164626,7 +164626,7 @@
     "courseName": "UNDERGRAD RESEARCH EXPERIENCE",
     "department": "UGS",
     "number": "120K",
-    "creditHours": 3,
+    "creditHours": 1,
     "instructors": [],
     "flags": [],
     "core": [],

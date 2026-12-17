@@ -101,12 +101,19 @@ correct them and restart development with a new tab; the helper does not retry.
 | `bun run format:check`     | Check Oxfmt formatting                        |
 | `bun run catalog:validate` | Validate the bundled catalog data             |
 
-To refresh the catalog during development:
+To refresh the catalog during development, set `UT_COOKIE` to the `Cookie` header
+from a logged-in UT course schedule request, then pass the newest term code (the
+year followed by `2` for Spring, `6` for Summer, or `9` for Fall):
 
 ```bash
-bun run catalog:refresh
+export UT_COOKIE='<Cookie header>'
+bun run catalog:refresh -- 20272
 bun run catalog:validate
 ```
+
+This scrapes that term and the two before it, then merges them into the bundled
+catalog. Add `--skip-existing` to reuse terms that are already downloaded, or run
+`bun run catalog:merge -- 20272` to rebuild from downloaded terms without scraping.
 
 ## Future directions
 

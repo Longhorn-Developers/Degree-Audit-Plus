@@ -1,6 +1,7 @@
 import type { CatalogCourse } from "@/domain/catalog";
 import {
   getCurrentSemester,
+  SEASON_ORDER,
   type CourseCode,
   type PlannedCourseOutline,
   type SemesterSeason,
@@ -138,8 +139,6 @@ export function isOfferedIn(
   const season = semester.split(" ")[0] as SemesterSeason;
   return seasons.includes(season);
 }
-
-const SEASON_ORDER: SemesterSeason[] = ["Spring", "Summer", "Fall"];
 
 function listSeasons(seasons: SemesterSeason[]): string {
   if (seasons.length <= 1) return seasons.join("");

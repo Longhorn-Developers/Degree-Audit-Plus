@@ -1,11 +1,11 @@
 import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import type { CatalogCourse } from "../../domain/catalog";
+import { SEASON_ORDER } from "../../domain/course";
 
 const defaultCatalogPath = fileURLToPath(
   new URL("../../assets/ut-courses.json", import.meta.url),
 );
-const seasonOrder = ["Spring", "Summer", "Fall"];
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null;
@@ -19,7 +19,9 @@ function isStringArray(value: unknown): value is string[] {
 
 function isSeasonList(value: unknown): boolean {
   if (!isStringArray(value)) return false;
-  const indexes = value.map((season) => seasonOrder.indexOf(season));
+  const indexes = value.map((season) =>
+    (SEASON_ORDER as readonly string[]).indexOf(season),
+  );
   return indexes.every(
     (index, i) => index !== -1 && (i === 0 || index > indexes[i - 1]),
   );

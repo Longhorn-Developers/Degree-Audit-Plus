@@ -4,6 +4,7 @@ import {
   isSameCourseCode,
   pickCourseSeasons,
 } from "@/features/catalog/catalog-course-mappers";
+import { seasonWarningApplies } from "@/features/course-search/use-season-warning";
 
 describe("getSeasonWarning", () => {
   test("no warning when the season was offered", () => {
@@ -61,5 +62,27 @@ describe("isSameCourseCode", () => {
   test("different codes don't match", () => {
     expect(isSameCourseCode(course, "C S 343")).toBe(false);
     expect(isSameCourseCode(course, "M 342")).toBe(false);
+  });
+});
+
+describe("seasonWarningApplies", () => {
+  const planned = { status: "Planned", semester: "Fall 2999" } as const;
+
+  test("applies to upcoming courses the user planned", () => {
+    expect(seasonWarningApplies(planned)).toBe(true);
+  });
+
+  test("skips courses the student is already registered for", () => {
+    expect(seasonWarningApplies({ ...planned, future: true })).toBe(false);
+  });
+
+  test("skips past semesters and other statuses", () => {
+    expect(seasonWarningApplies({ ...planned, semester: "Fall 2000" })).toBe(
+      false,
+    );
+    expect(seasonWarningApplies({ ...planned, status: "Completed" })).toBe(
+      false,
+    );
+    expect(seasonWarningApplies(undefined)).toBe(false);
   });
 });
